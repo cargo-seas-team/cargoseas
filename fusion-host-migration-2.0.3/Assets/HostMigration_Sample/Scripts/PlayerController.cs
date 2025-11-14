@@ -98,7 +98,7 @@ namespace Fusion.Samples.HostMigration {
       }
 
       if (_nrb && _nrb.Rigidbody.isKinematic == false) {
-        _nrb.Rigidbody.AddForce(direction * Speed);
+        _nrb.Rigidbody.AddForce(direction * Speed, ForceMode.Impulse);
       }
 
       if (transform.position.y < -1f) {

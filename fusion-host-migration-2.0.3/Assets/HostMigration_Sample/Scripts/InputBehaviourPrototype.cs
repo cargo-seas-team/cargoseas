@@ -61,6 +61,9 @@ public class InputBehaviourPrototype : Fusion.Behaviour, INetworkRunnerCallbacks
       frameworkInput.Buttons.Set(NetworkInputPrototype.BUTTON_FIRE, true);
     }
 
+        frameworkInput.Yaw = Input.GetAxis("Mouse X");
+        frameworkInput.Pitch = -Input.GetAxis("Mouse Y");
+
     input.Set(frameworkInput);
   }
 

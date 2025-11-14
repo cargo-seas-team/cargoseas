@@ -411,7 +411,7 @@ namespace Fusion.Samples.HostMigration {
 
           // Spawn a new Player
           var playerInstance = runner.Spawn(_playerPrefab, pos, Quaternion.identity, inputAuthority: player, onBeforeSpawned: (runner, obj) => {
-            obj.GetBehaviour<PlayerController>().Token = playerToken;
+            obj.GetBehaviour<FPSPlayerController>().Token = playerToken;
           });
 
           // Store player ref
