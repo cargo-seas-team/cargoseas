@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class WaveManager : MonoBehaviour
 {
-    public static WaveManager instance;
+    public static WaveManager Instance;
 
     public float amplitude = 1f;
     public float wavelength = 2f;
@@ -13,9 +13,9 @@ public class WaveManager : MonoBehaviour
 
     void Awake()
     {
-        if (instance == null)
+        if (Instance == null)
         {
-            instance = this;
+            Instance = this;
         }
         else
         {
