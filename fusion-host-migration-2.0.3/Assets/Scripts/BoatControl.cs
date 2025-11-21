@@ -1,0 +1,22 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class BoatControl : MonoBehaviour
+{
+    public Rigidbody rb;
+    public float thrustForce = 10f;
+    public float turnTorque = 5f;
+
+    void FixedUpdate()
+    {
+        float moveInput = Input.GetAxis("Vertical");
+        float turnInput = Input.GetAxis("Horizontal");
+
+        Vector3 thrust = transform.forward * moveInput * thrustForce;
+        rb.AddForce(thrust, ForceMode.Force);
+
+        Vector3 torque = Vector3.up * turnInput * turnTorque;
+        rb.AddTorque(torque, ForceMode.Force);
+    }
+}
