@@ -1,6 +1,7 @@
 using Fusion.Addons.Physics;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Windows;
 
 namespace Fusion.Samples.HostMigration
 {
@@ -99,7 +100,7 @@ namespace Fusion.Samples.HostMigration
 
         public override void Render()
         {
-           
+            //todo, add local camera movement code here
         }
 
         public override void FixedUpdateNetwork()
@@ -128,10 +129,6 @@ namespace Fusion.Samples.HostMigration
                     direction += transform.right;
                 }
 
-                //clamp pitch (up/down) and apply it to camera rig
-                cameraRig.localRotation = Quaternion.Euler(cameraRig.localEulerAngles.x + (float)input.Pitch, 0, 0);
-                _nrb.transform.Rotate(0, (float)input.Yaw, 0);
-
                 direction = direction.normalized;
             }
 
@@ -146,6 +143,9 @@ namespace Fusion.Samples.HostMigration
                 _nrb.Rigidbody.angularVelocity = Vector3.zero;
                 _nrb.Teleport(Vector3.up * 3f);
             }
+            //clamp pitch (up/down) and apply it to camera rig
+            cameraRig.localRotation = Quaternion.Euler(cameraRig.localEulerAngles.x + (float)input.Pitch, 0, 0);
+            _nrb.transform.Rotate(0, (float)input.Yaw, 0);
         }
     }
 }
