@@ -13,6 +13,6 @@ public class Shark : Enemy
     // Update is called once per frame
     void Update()
     {
-        Move();
+        
     }
 }

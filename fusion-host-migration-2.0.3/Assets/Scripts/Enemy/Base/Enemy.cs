@@ -36,10 +36,10 @@ public class Enemy : MonoBehaviour
         stateMachine.currentState.FrameUpdate();
     }
 
-    void FixedUpdate()
-    {
-        stateMachine.currentState.PhysicsUpdate();
-    }
+    // void FixedUpdate()
+    // {
+    //     stateMachine.currentState.PhysicsUpdate();
+    // }
 
     public virtual void TakeDamage(float damageAmount)
     {
@@ -55,9 +55,8 @@ public class Enemy : MonoBehaviour
         Destroy(gameObject);
     }
 
-    public virtual void Move()
+    public virtual void Move(UnityEngine.Vector3 velocity)
     {
-        UnityEngine.Vector3 velocity = direction.normalized * speed * Time.deltaTime;
         rb.velocity = velocity;
     }
 

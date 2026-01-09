@@ -233,6 +233,7 @@ GameObject:
   - component: {fileID: 1545394284}
   - component: {fileID: 1545394283}
   - component: {fileID: 1545394282}
+  - component: {fileID: 1545394288}
   - component: {fileID: 1545394286}
   - component: {fileID: 1545394287}
   m_Layer: 0
@@ -327,7 +328,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1545394281}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6ca70816b360f474689ef980107a0e32, type: 3}
   m_Name: 
@@ -352,6 +353,22 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &1545394288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1545394281}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8d25d2016e1d6d4e910c4c269f3bda9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 100
+  speed: 100
+  direction: {x: 0, y: 0, z: 1}
+  rb: {fileID: 0}
 --- !u!1 &1579733207
 GameObject:
   m_ObjectHideFlags: 0

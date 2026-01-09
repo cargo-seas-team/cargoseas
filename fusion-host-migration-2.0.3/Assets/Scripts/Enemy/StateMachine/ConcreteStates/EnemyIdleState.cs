@@ -4,6 +4,9 @@ using UnityEngine;
 
 public class EnemyIdleState : EnemyState
 {
+    public float randomMoveRadius = 5f;
+    private UnityEngine.Vector3 randomTargetPosition;
+
     public EnemyIdleState(Enemy enemy, EnemyStateMachine stateMachine) : base(enemy, stateMachine)
     {
     }
@@ -13,6 +16,7 @@ public class EnemyIdleState : EnemyState
         // Set enemy animation to idle if applicable
         Debug.Log("Entering Idle State");
         base.EnterState();
+        SetRandomTargetPosition();
     }
 
     public override void ExitState()
@@ -25,6 +29,14 @@ public class EnemyIdleState : EnemyState
     {
         // Check for conditions to transition to other states
         base.FrameUpdate();
+        enemy.direction = (randomTargetPosition - enemy.transform.position).normalized;
+        UnityEngine.Vector3 velocity = enemy.direction * enemy.speed * Time.deltaTime;
+        enemy.Move(velocity);
+
+        if (UnityEngine.Vector3.Distance(enemy.transform.position, randomTargetPosition) < 1f)
+        {
+            SetRandomTargetPosition();
+        }
     }
 
     public override void PhysicsUpdate()
@@ -39,4 +51,9 @@ public class EnemyIdleState : EnemyState
         base.AnimationTriggerEvent(triggerType);
     }
 
+    private void SetRandomTargetPosition()
+    {
+        UnityEngine.Vector2 randomCircle = Random.insideUnitCircle * randomMoveRadius;
+        randomTargetPosition = enemy.transform.position + new UnityEngine.Vector3(randomCircle.x, 0, randomCircle.y);
+    }
 }
