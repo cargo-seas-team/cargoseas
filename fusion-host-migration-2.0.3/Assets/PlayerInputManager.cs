@@ -2,38 +2,104 @@ using Fusion;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerInputManager : MonoBehaviour
 {
     private PlayerInput currentInput;
     public PlayerInput CurrentInput => currentInput;
 
+    public InputAction moveAction;
+    public InputAction lookAction;
+    public InputAction jumpAction;
+    public InputAction sprintAction;
+    public InputAction crouchAction;
+
+    public InputAction leftHandAction;
+    private float leftHandHeldTime;
+    public InputAction rightHandAction;
+    private float rightHandHeldTime;
+    public InputAction stashLeftAction;
+    private float stashLeftHeldTime;
+    public InputAction stashRightAction;
+    private float stashRightHeldTime;
     // Start is called before the first frame update
-    void Start()
+    void OnEnable()
     {
-        
+        moveAction.Enable();
+        lookAction.Enable();
+        jumpAction.Enable();
+        sprintAction.Enable();
+        crouchAction.Enable();
+
+        leftHandAction.Enable();
+        rightHandAction.Enable();
+        stashLeftAction.Enable();
+        stashRightAction.Enable();
+    }
+
+    void OnDisable()
+    {
+        moveAction?.Disable();
+        lookAction?.Disable();
+        jumpAction?.Disable();
+        sprintAction?.Disable();
+        crouchAction?.Disable();
+
+        leftHandAction?.Disable();
+        rightHandAction?.Disable();
+        stashLeftAction?.Disable();
+        stashRightAction?.Disable();
     }
 
     // Update is called once per frame
-    void Update()
+    public PlayerInput CollectInput()
     {
-        
+        currentInput = default;
+
+        currentInput.movement = moveAction.ReadValue<Vector2>();
+        currentInput.look = lookAction.ReadValue<Vector2>();
+        currentInput.jump = jumpAction.IsPressed();
+
+        currentInput.leftHand = leftHandAction.IsPressed();
+        currentInput.rightHand = rightHandAction.IsPressed();
+        currentInput.stashLeft = stashLeftAction.IsPressed();
+        currentInput.stashRight = stashRightAction.IsPressed();
+
+        leftHandHeldTime = UpdateHeldTime(currentInput.leftHand, leftHandHeldTime, Time.deltaTime);
+        currentInput.leftHandHeldTime = leftHandHeldTime;
+
+        rightHandHeldTime = UpdateHeldTime(currentInput.rightHand, rightHandHeldTime, Time.deltaTime);
+        currentInput.rightHandHeldTime = rightHandHeldTime;
+
+        stashLeftHeldTime = UpdateHeldTime(currentInput.stashLeft, stashLeftHeldTime, Time.deltaTime);
+        currentInput.stashLeftHeldTime = stashLeftHeldTime;
+
+        stashRightHeldTime = UpdateHeldTime(currentInput.stashRight, stashRightHeldTime, Time.deltaTime);
+        currentInput.stashRightHeldTime = stashRightHeldTime;
+
+        return currentInput;
+    }
+
+    private static float UpdateHeldTime(bool isHeld, float heldTime, float delta)
+    {
+        return isHeld ? heldTime + delta : 0f;
     }
 }
 
-public struct PlayerInput
+public struct PlayerInput : INetworkInput
 {
-    public Vector2 Movement;
-    public Vector2 Look;
-    public bool jump;
+    public Vector2 movement;
+    public Vector2 look;
+    public NetworkBool jump;
 
-    public bool leftHand;
+    public NetworkBool leftHand;
     public float leftHandHeldTime;
-    public bool rightHand;
+    public NetworkBool rightHand;
     public float rightHandHeldTime;
 
-    public bool stashLeft;
+    public NetworkBool stashLeft;
     public float stashLeftHeldTime;
-    public bool stashRight;
+    public NetworkBool stashRight;
     public float stashRightHeldTime;
 }

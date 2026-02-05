@@ -60,7 +60,7 @@ public class PlayerInventory : NetworkBehaviour
     {
         bool left = h == PlayerHand.Left;
 
-        //destroy visual
+        Runner.Despawn(left ? spawnedLeftHand : spawnedRightHand); //todo, make this a request like spawn
 
         var currentHolstered = (left ? leftHandHolster : rightHandHolster);
 
@@ -80,7 +80,7 @@ public class PlayerInventory : NetworkBehaviour
             Pickup(h, currentHolstered);
         }
     }
-    
+
     //weird way you have to spawn things
     public void TrySpawn(NetworkPrefabRef obj, PlayerHand h)
     {

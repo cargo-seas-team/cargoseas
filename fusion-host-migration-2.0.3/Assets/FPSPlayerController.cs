@@ -13,14 +13,8 @@ namespace Fusion.Samples.HostMigration
     /// </summary>
     public class FPSPlayerController : NetworkBehaviour
     {
-        public struct PlayerInput: INetworkInput
-        {
-            public Vector2 direction;
-            public float mouseX;
-            public float mouseY;
-        }
-        // Move Speed
-        [SerializeField] private float Speed = 6f;
+        [SerializeField] private PlayerStats stats;
+        [SerializeField] private PlayerInventory inventory;
 
         // Total points for this particular Player
         [Networked] public float Points { get; set; }
@@ -107,45 +101,27 @@ namespace Fusion.Samples.HostMigration
         {
             Vector3 direction = default;
 
-            if (GetInput(out NetworkInputPrototype input))
+            if (GetInput(out PlayerInput input))
             {
-                if (input.IsDown(NetworkInputPrototype.BUTTON_FORWARD))
+                direction = (transform.right * input.movement.normalized.x) + (transform.forward * input.movement.normalized.y);
+                if (input.stashLeft)
                 {
-                    direction += transform.forward;
+                    inventory.Holster(PlayerInventory.PlayerHand.Left);
                 }
-
-                if (input.IsDown(NetworkInputPrototype.BUTTON_BACKWARD))
+                if (input.stashRight)
                 {
-                    direction -= transform.forward;
+                    inventory.Holster(PlayerInventory.PlayerHand.Right);
                 }
-
-                if (input.IsDown(NetworkInputPrototype.BUTTON_LEFT))
-                {
-                    direction -= transform.right;
-                }
-
-                if (input.IsDown(NetworkInputPrototype.BUTTON_RIGHT))
-                {
-                    direction += transform.right;
-                }
-
-                direction = direction.normalized;
             }
 
             if (_nrb && _nrb.Rigidbody.isKinematic == false)
             {
-                _nrb.Rigidbody.velocity = direction * Speed;
+                _nrb.Rigidbody.velocity = direction * stats.moveSpeed;
             }
 
-            if (transform.position.y < -1f)
-            {
-                _nrb.Rigidbody.velocity = Vector3.zero;
-                _nrb.Rigidbody.angularVelocity = Vector3.zero;
-                _nrb.Teleport(Vector3.up * 3f);
-            }
             //clamp pitch (up/down) and apply it to camera rig
-            cameraRig.localRotation = Quaternion.Euler(cameraRig.localEulerAngles.x + (float)input.Pitch, 0, 0);
-            _nrb.transform.Rotate(0, (float)input.Yaw, 0);
+            cameraRig.localRotation = Quaternion.Euler(cameraRig.localEulerAngles.x + (float)input.look.y, 0, 0);
+            _nrb.transform.Rotate(0, (float)input.look.x, 0);
         }
     }
 }

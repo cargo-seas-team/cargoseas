@@ -417,13 +417,18 @@ namespace Fusion.Samples.HostMigration {
           // Store player ref
           _playersMap[playerToken]    = playerInstance;
           _playerCharacterMap[player] = playerInstance;
+
+          if(player == runner.LocalPlayer)
+                    {
+                        inputManager = playerInstance.gameObject.GetComponent<PlayerInputManager>();
+                    }
         }
 
         PushNewSnapshot(runner);
 
         Log.Warn("Spawn in ClientServer Mode");
       }
-    }
+        }
 
     public void OnPlayerLeft(NetworkRunner runner, PlayerRef player) {
       if (runner.IsServer && _playerCharacterMap.TryGetValue(player, out var playerCharacter) && playerCharacter) {
@@ -591,9 +596,19 @@ namespace Fusion.Samples.HostMigration {
       }
     }
 
-    #region other callbacks
+        #region other callbacks
 
-    public void OnInput(NetworkRunner runner, NetworkInput input) { }
+        private PlayerInputManager inputManager;
+
+        public void OnInput(NetworkRunner runner, NetworkInput input)
+        {
+            if (inputManager == null)
+            {
+                return;
+            }
+
+            input.Set(inputManager.CollectInput());
+        }
     public void OnInputMissing(NetworkRunner runner, PlayerRef player, NetworkInput input) { }
     public void OnConnectedToServer(NetworkRunner runner) { }
     public void OnConnectRequest(NetworkRunner runner, NetworkRunnerCallbackArgs.ConnectRequest request, byte[] token) { }

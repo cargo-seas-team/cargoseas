@@ -221,7 +221,7 @@ RectTransform:
   m_GameObject: {fileID: 1245909521662632331}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7932430615362451329}
@@ -614,7 +614,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   inventory: {fileID: 3534055484645180430}
-  grab: 1
 --- !u!1 &4721415893171676080
 GameObject:
   m_ObjectHideFlags: 0
@@ -929,6 +928,7 @@ GameObject:
   - component: {fileID: 1135986848886607986}
   - component: {fileID: 3534055484645180430}
   - component: {fileID: 5128261001136472841}
+  - component: {fileID: 4604499362973645896}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1024,7 +1024,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 102da58e3ffe6eb438184e3f9e66daa4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Speed: 6
+  stats: {fileID: 4604499362973645896}
+  inventory: {fileID: 3534055484645180430}
   _Points: 0
   _Token: 0
   maxPitch: 75
@@ -1077,6 +1078,273 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce3abe555270c544b91acf86831c4d34, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  moveAction:
+    m_Name: Move
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 91e813aa-8d93-49f4-9f52-4a2f7c8edfb6
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: WASD
+      m_Id: dc2d4f3b-03f8-4760-989b-55014aa434f9
+      m_Path: 2DVector
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move
+      m_Flags: 4
+    - m_Name: up
+      m_Id: faa9c03e-4ff7-447f-8870-e5ed8b09faac
+      m_Path: <Keyboard>/w
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: down
+      m_Id: 2d1669f4-7ce6-4d15-ad45-0cdac9c6ab69
+      m_Path: <Keyboard>/s
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: left
+      m_Id: 6636e652-3eb9-43b9-93ed-5110274235e6
+      m_Path: <Keyboard>/a
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: right
+      m_Id: d018d3d9-4a84-47df-b431-f3d04e9a7d19
+      m_Path: <Keyboard>/d
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: Arrows
+      m_Id: cfd5ff9c-b1c5-4d28-8baa-8b6149f26624
+      m_Path: 2DVector
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move
+      m_Flags: 4
+    - m_Name: up
+      m_Id: fabda891-0450-4aad-b57a-1ecbee470a57
+      m_Path: <Keyboard>/upArrow
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: down
+      m_Id: 0e15f87f-411b-4b78-91d7-a90be7e3f6b5
+      m_Path: <Keyboard>/downArrow
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: left
+      m_Id: 1fc7a0c2-0535-47ae-a884-e79da1735804
+      m_Path: <Keyboard>/leftArrow
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: right
+      m_Id: 3d17fcb2-f723-4c87-8d26-c940a4735399
+      m_Path: <Keyboard>/rightArrow
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move
+      m_Flags: 8
+    - m_Name: 
+      m_Id: 84d685fd-d41d-43d8-89a7-38f845a25912
+      m_Path: <Gamepad>/leftStick
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move
+      m_Flags: 0
+    m_Flags: 0
+  lookAction:
+    m_Name: Look
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 0200f460-dc2c-4597-b4b0-71d6e2d5d88e
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 706cecd6-af22-4d8d-8d2b-1ea5c238129a
+      m_Path: <Mouse>/delta
+      m_Interactions: 
+      m_Processors: ScaleVector2(x=0.1,y=-0.1)
+      m_Groups: 
+      m_Action: Look
+      m_Flags: 0
+    - m_Name: 
+      m_Id: af744321-b035-4903-bbb7-db54e380c3eb
+      m_Path: <Gamepad>/rightStick
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Look
+      m_Flags: 0
+    m_Flags: 0
+  jumpAction:
+    m_Name: Jump
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 56fa5ed8-2688-4c06-9048-cf12c4771882
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings: []
+    m_Flags: 0
+  sprintAction:
+    m_Name: Sprint
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: c0fbcb26-1270-42e0-99d0-2b29bd823d7f
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings: []
+    m_Flags: 0
+  crouchAction:
+    m_Name: Crouch
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: acbfd453-f9d9-4c02-ba5d-74575b5ae2a3
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings: []
+    m_Flags: 0
+  leftHandAction:
+    m_Name: Left Hand
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: fef4fff4-8498-4efb-a1a4-31e99fafba12
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 46d186f6-9baa-41f3-ad9b-8444814cde37
+      m_Path: <Mouse>/leftButton
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Left Hand
+      m_Flags: 0
+    - m_Name: 
+      m_Id: d4e8ade6-d87f-4472-9c5c-3c2daca32351
+      m_Path: <Gamepad>/leftTrigger
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Left Hand
+      m_Flags: 0
+    m_Flags: 0
+  rightHandAction:
+    m_Name: Right Hand
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 8f0ea376-d88c-4c92-b4f8-b9eaaef8a329
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 7731b4d4-5aad-4bf4-bb5d-5075436d8258
+      m_Path: <Mouse>/rightButton
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Right Hand
+      m_Flags: 0
+    - m_Name: 
+      m_Id: ae855f81-640b-49b8-94cb-cdd7e3f001a4
+      m_Path: <Gamepad>/rightTrigger
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Right Hand
+      m_Flags: 0
+    m_Flags: 0
+  stashLeftAction:
+    m_Name: Stash Left
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: c5b5ebbe-513c-4caa-9bbc-2c8c718f530b
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 0ec134c5-7bc9-4ae8-a8e2-9b4bb812aa44
+      m_Path: <Keyboard>/q
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Stash Left
+      m_Flags: 0
+    - m_Name: 
+      m_Id: 790dd43c-5846-4cb1-b4c7-30cf600d7e75
+      m_Path: <Gamepad>/leftShoulder
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Stash Left
+      m_Flags: 0
+    m_Flags: 0
+  stashRightAction:
+    m_Name: Stash Right
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 78deb9d6-412e-4d0d-9ad4-a02d7bed8311
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 881c0b52-eb0d-402a-8006-88d9814cf8b6
+      m_Path: <Keyboard>/e
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Stash Right
+      m_Flags: 0
+    - m_Name: 
+      m_Id: 066d72b6-f854-45e7-bd8e-2b02a1ab9e95
+      m_Path: <Gamepad>/rightShoulder
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Stash Right
+      m_Flags: 0
+    m_Flags: 0
+--- !u!114 &4604499362973645896
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6078320574270603508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b17e35ea27a9ce84e93abe977252c586, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  default_hp: 100
+  hp: 0
+  default_moveSpeed: 6
+  moveSpeed: 0
+  default_grabRange: 5
+  grabRange: 0
 --- !u!1 &6078320574725414315
 GameObject:
   m_ObjectHideFlags: 0

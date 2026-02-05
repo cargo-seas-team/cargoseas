@@ -9,16 +9,19 @@ public class PlayerInteractionRaycaster : NetworkBehaviour
     public float range = 5f;
     public LayerMask interactionLayer;
     public PlayerInventory inventory;
-    public bool grab = true;
 
     public override void FixedUpdateNetwork()
     {
         if (Physics.Raycast(transform.position, transform.forward, out var hit, range, interactionLayer))
         {
+            GetInput(out PlayerInput input);
             var hitInteractObj = hit.collider.GetComponent<PlayerInteractionObject>();
             if (hitInteractObj)
             {
-                hitInteractObj.Interact(PlayerInventory.PlayerHand.Left, inventory); //todo, make this based on click input
+                if(input.leftHand)
+                    hitInteractObj.Interact(PlayerInventory.PlayerHand.Left, inventory);
+                else if (input.rightHand)
+                    hitInteractObj.Interact(PlayerInventory.PlayerHand.Right, inventory);
             }
         }
     }

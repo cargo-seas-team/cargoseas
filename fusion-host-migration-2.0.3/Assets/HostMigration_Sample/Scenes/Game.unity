@@ -1450,6 +1450,14 @@ PrefabInstance:
   m_Modification:
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1245909521662632331, guid: 16ffdb099c70c8f49bfa8a023721eee5, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3681842946750246298, guid: 16ffdb099c70c8f49bfa8a023721eee5, type: 3}
+      propertyPath: m_Color.a
+      value: 0.6509804
+      objectReference: {fileID: 0}
     - target: {fileID: 6078320574270603508, guid: 16ffdb099c70c8f49bfa8a023721eee5, type: 3}
       propertyPath: m_Name
       value: Player
@@ -1505,6 +1513,10 @@ PrefabInstance:
     - target: {fileID: 6078320574270603511, guid: 16ffdb099c70c8f49bfa8a023721eee5, type: 3}
       propertyPath: SortKey
       value: 1565338303
+      objectReference: {fileID: 0}
+    - target: {fileID: 7058758152067824064, guid: 16ffdb099c70c8f49bfa8a023721eee5, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 16ffdb099c70c8f49bfa8a023721eee5, type: 3}
