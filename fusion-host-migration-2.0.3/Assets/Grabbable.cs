@@ -15,7 +15,10 @@ public class Grabbable : PlayerInteractionObject
     public NetworkPrefabRef droppedObject; //object that spawns when this is dropped
 
     public UnityEvent<PlayerInventory.PlayerHand, PlayerInventory> onDrop;
-    public UnityEvent onUse;
+    public UnityEvent<GameObject, Grabbable> onUse; //reference to Player gameobject
+
+    public NetworkObject spawnedVisual;
+
     // Start is called before the first frame update
     void Start()
     {

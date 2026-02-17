@@ -104,15 +104,24 @@ namespace Fusion.Samples.HostMigration
             if (GetInput(out PlayerInput input))
             {
                 direction = (transform.right * input.movement.normalized.x) + (transform.forward * input.movement.normalized.y);
-                if (input.stashLeft)
+                if (input.holsterLeft)
                 {
                     inventory.Holster(PlayerInventory.PlayerHand.Left);
                 }
-                if (input.stashRight)
+                if (input.holsterRight)
                 {
                     inventory.Holster(PlayerInventory.PlayerHand.Right);
                 }
+
+                if (input.leftHand)
+                {
+                    inventory.leftHand?.onUse.Invoke(gameObject, inventory.leftHand);
+                }
+                if (input.rightHand) {
+                    inventory.rightHand?.onUse.Invoke(gameObject, inventory.rightHand);
+                }
             }
+            
 
             if (_nrb && _nrb.Rigidbody.isKinematic == false)
             {

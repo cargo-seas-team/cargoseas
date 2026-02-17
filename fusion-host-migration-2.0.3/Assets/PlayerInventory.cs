@@ -42,16 +42,18 @@ public class PlayerInventory : NetworkBehaviour
         //spawn the visuals of the grabbable
         Transform spawnPoint = (h == PlayerHand.Left ? leftHandSpawnPoint : rightHandSpawnPoint);
         TrySpawn(grabbable.grabbedObject, h); //spawns the grabbedObject over network
-        //todo - add a local spawn with Instantiate() to create a client-viewport only version of the object (like guns in FPS games)
+        //todo - add a local spawn with Instantiate() to create a client-viewport only version of the object
 
         //set the variables accordingly
         if (h == PlayerHand.Left)
         {
             leftHand = grabbable;
+            grabbable.spawnedVisual = spawnedLeftHand;
         }
         if (h == PlayerHand.Right)
         {
             rightHand = grabbable;
+            grabbable.spawnedVisual = spawnedRightHand;
         }
     }
 

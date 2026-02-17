@@ -26,6 +26,8 @@ public class PlayerInputManager : MonoBehaviour
     // Start is called before the first frame update
     void OnEnable()
     {
+        currentInput = default;
+
         moveAction.Enable();
         lookAction.Enable();
         jumpAction.Enable();
@@ -55,15 +57,18 @@ public class PlayerInputManager : MonoBehaviour
     // Update is called once per frame
     public PlayerInput CollectInput()
     {
-        currentInput = default;
-
         currentInput.movement = moveAction.ReadValue<Vector2>();
         currentInput.look = lookAction.ReadValue<Vector2>();
         currentInput.jump = jumpAction.IsPressed();
 
         currentInput.leftHand = leftHandAction.IsPressed();
         currentInput.rightHand = rightHandAction.IsPressed();
+
+        //we're tracking key RELEASES for holster, not presses
+        currentInput.holsterLeft = currentInput.stashLeft && !stashLeftAction.IsPressed();
         currentInput.stashLeft = stashLeftAction.IsPressed();
+
+        currentInput.holsterRight = currentInput.stashRight && !stashRightAction.IsPressed();
         currentInput.stashRight = stashRightAction.IsPressed();
 
         leftHandHeldTime = UpdateHeldTime(currentInput.leftHand, leftHandHeldTime, Time.deltaTime);
@@ -94,12 +99,18 @@ public struct PlayerInput : INetworkInput
     public NetworkBool jump;
 
     public NetworkBool leftHand;
+    public NetworkBool leftHandReleased;
     public float leftHandHeldTime;
+
     public NetworkBool rightHand;
+    public NetworkBool rightHandReleased;
     public float rightHandHeldTime;
 
     public NetworkBool stashLeft;
+    public NetworkBool holsterLeft;
     public float stashLeftHeldTime;
+
     public NetworkBool stashRight;
+    public NetworkBool holsterRight;
     public float stashRightHeldTime;
 }
