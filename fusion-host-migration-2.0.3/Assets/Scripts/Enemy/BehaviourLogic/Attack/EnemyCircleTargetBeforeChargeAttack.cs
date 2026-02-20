@@ -26,6 +26,11 @@ public class EnemyCircleTargetBeforeChargeAttack : EnemyAttackSOBase
     public override void DoFrameUpdateLogic()
     {
         base.DoFrameUpdateLogic();
+
+        enemy.transform.rotation = Quaternion.Euler(0, 0, 0); // Keep the enemy upright
+        Vector3 position = enemy.transform.position;
+        position.y = 0; // Keep the enemy on the ground
+        enemy.transform.position = position;
         
         timer += Time.deltaTime;
         if (timer < timeTillCharge)

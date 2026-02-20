@@ -38,6 +38,11 @@ public class EnemyIdleRandomWander : EnemyIdleSOBase
         Vector3 velocity = moveDirection * enemy.speed * Time.deltaTime;
         enemy.Move(velocity);
 
+        enemy.transform.rotation = Quaternion.Euler(0, 0, 0); // Keep the enemy upright
+        Vector3 position = enemy.transform.position;
+        position.y = 0; // Keep the enemy on the ground
+        enemy.transform.position = position;
+        
         if (Vector3.Distance(enemy.transform.position, randomTargetPosition) < 1f)
         {
             SetNewRandomTargetPosition();
