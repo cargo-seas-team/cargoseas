@@ -27,7 +27,6 @@ public class EnemyCircleTargetBeforeChargeAttack : EnemyAttackSOBase
     {
         base.DoFrameUpdateLogic();
 
-        enemy.transform.rotation = Quaternion.Euler(0, 0, 0); // Keep the enemy upright
         Vector3 position = enemy.transform.position;
         position.y = 0; // Keep the enemy on the ground
         enemy.transform.position = position;
@@ -36,12 +35,19 @@ public class EnemyCircleTargetBeforeChargeAttack : EnemyAttackSOBase
         if (timer < timeTillCharge)
         {
             enemy.transform.RotateAround(playerTransform.position, Vector3.up, circleSpeed * Time.deltaTime);
+            angle += circleSpeed * Time.deltaTime * Mathf.Deg2Rad;
+            // Calculate the new position on the circle
+            Vector3 offset = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * circleRadius;
+            enemy.transform.rotation = Quaternion.LookRotation(offset);
         }
         else
         {
             // Charge towards the target
             Vector3 chargeDirection = (playerTransform.transform.position - enemy.transform.position).normalized;
             Vector3 chargeVelocity = chargeDirection * chargeSpeed * Time.deltaTime;
+            if (chargeVelocity != Vector3.zero)            {
+                enemy.transform.rotation = Quaternion.LookRotation(chargeVelocity);
+            }
             enemy.Move(chargeVelocity);
         }
     }
