@@ -4,20 +4,22 @@ using UnityEngine;
 
 public class OceanGenerator : MonoBehaviour
 {
-    const int CHUNK_SIZE = 9; // Number of tiles per chunk (e.g., 9 for a 3x3 grid of tiles)
-    const int TILE_SIZE = 10; // Size of each tile in world units (e.g., 10 units per tile)
-    const int CHUNK_WORLD_SIZE = CHUNK_SIZE * TILE_SIZE; // Total size of a chunk in world units (e.g., 90 units for a 3x3 grid of 10-unit tiles)
+    public const int CHUNK_SIZE = 9; // Number of tiles per chunk (e.g., 9 for a 3x3 grid of tiles)
+    public const int TILE_SIZE = 10; // Size of each tile in world units (e.g., 10 units per tile)
+    public const int CHUNK_WORLD_SIZE = CHUNK_SIZE * TILE_SIZE; // Total size of a chunk in world units (e.g., 90 units for a 3x3 grid of 10-unit tiles)
 
     [SerializeField]
     private Transform playerBoat; // Reference to the player's boat transform
     private Dictionary<ChunkCoord, ChunkData> activeChunks; // Active chunks currently in the scene
     private ChunkCoord lastBoatChunkCoord; // The chunk coordinate where the boat was last located
     public GameObject waterTilePrefab; // Prefab for the water tile to instantiate in each chunk
+    List<IChunkPopulator> chunkPopulators; // List of chunk populators to add hazards or features to chunks
     
     void Start()
     {
         activeChunks = new Dictionary<ChunkCoord, ChunkData>();
         lastBoatChunkCoord = new ChunkCoord(int.MaxValue, int.MaxValue); // Initialize to an invalid chunk coordinate to force initial generation
+        chunkPopulators = new List<IChunkPopulator>(GetComponents<IChunkPopulator>());
     }
 
     // Update is called once per frame
@@ -88,6 +90,12 @@ public class OceanGenerator : MonoBehaviour
                 }
             }
 
+            // Use chunk populators to add hazards or features to the chunk
+            foreach (var populator in chunkPopulators)
+            {
+                populator.PopulateChunk(newChunkData);
+            }
+
             activeChunks.Add(coord, newChunkData);
         }
     }
@@ -97,6 +105,10 @@ public class OceanGenerator : MonoBehaviour
         ChunkData chunkData;
         if (activeChunks.TryGetValue(coord, out chunkData))
         {
+            foreach (var populator in chunkPopulators)
+            {
+                populator.OnUnloadChunk(chunkData);
+            }
             // Destroy the chunk's GameObject and remove it from the active chunks dictionary
             Destroy(chunkData.GetChunkRoot());
             activeChunks.Remove(coord);

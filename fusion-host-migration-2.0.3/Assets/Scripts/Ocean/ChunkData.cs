@@ -49,4 +49,14 @@ public class ChunkData
     {
         return chunkRoot;
     }
+
+    public List<GameObject> GetSpawnedHazards()
+    {
+        return spawnedHazards;
+    }
+
+    public void AddHazard(GameObject hazard)
+    {
+        spawnedHazards.Add(hazard);
+    }
 }
