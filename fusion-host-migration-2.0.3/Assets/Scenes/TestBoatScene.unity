@@ -133,6 +133,7 @@ GameObject:
   m_Component:
   - component: {fileID: 210060004}
   - component: {fileID: 210060003}
+  - component: {fileID: 210060005}
   m_Layer: 0
   m_Name: Ocean
   m_TagString: Untagged
@@ -152,8 +153,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f05bbae88b4bbb14c9b3039a00c992cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ocean: {fileID: 210060002}
-  waterPlanePrefab: {fileID: 7054147220117175046, guid: a0b1a3d4b83905148a0089a2b3d41672, type: 3}
+  playerBoat: {fileID: 1680994976}
+  waterTilePrefab: {fileID: 7054147220117175046, guid: a0b1a3d4b83905148a0089a2b3d41672, type: 3}
 --- !u!4 &210060004
 Transform:
   m_ObjectHideFlags: 0
@@ -169,6 +170,22 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 4
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &210060005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 210060002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 177a0c8b376dcd247a6b2e16cf92fb01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  amplitude: 1
+  wavelength: 2
+  speed: 1
+  offset: 0
 --- !u!1 &360696491
 GameObject:
   m_ObjectHideFlags: 0
@@ -647,6 +664,7 @@ GameObject:
   - component: {fileID: 1705609560}
   - component: {fileID: 1705609559}
   - component: {fileID: 1705609558}
+  - component: {fileID: 1705609561}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -712,14 +730,28 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1705609557}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.4, y: 6.41, z: -21.86}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -16.950003, y: 9.7, z: 0}
+  m_LocalScale: {x: 0.40000004, y: 1, z: 2.4999998}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1705609561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1705609557}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92102e0d0e1b83b45b70ef59a381562a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 1680994976}
+  followSpeed: 10
 --- !u!1 &2021505275
 GameObject:
   m_ObjectHideFlags: 0
