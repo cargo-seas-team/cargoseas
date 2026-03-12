@@ -6,10 +6,23 @@ public class WaveManager : MonoBehaviour
 {
     public static WaveManager Instance;
 
-    public float amplitude = 1f;
-    public float wavelength = 2f;
-    public float speed = 1f;
-    public float offset = 0f;
+    // Primary wave
+    [Range(0f, 5f)]
+    public float primaryAmplitude = 1.0f;
+    [Range(1f, 50f)]
+    public float primaryWavelength = 20.0f;
+    [Range(0f, 5f)]
+    public float primarySpeed = 1.2f;
+
+    // Secondary wave — adds subtle variation
+    [Range(0f, 5f)]
+    public float secondaryAmplitude = 0.3f;
+    [Range(1f, 50f)]
+    public float secondaryWavelength = 7.0f;
+    [Range(0f, 5f)]
+    public float secondarySpeed = 0.8f;
+
+    private float timeElapsed = 0f;
 
     void Awake()
     {
@@ -25,11 +38,20 @@ public class WaveManager : MonoBehaviour
 
     void Update()
     {
-        offset += speed * Time.deltaTime;
+        timeElapsed += Time.deltaTime;
     }
 
-    public float GetWaveHeight(float x)
+    /// <summary>
+    /// Calculates the wave height at a given (x, z) position by combining primary and secondary sine waves, along with a z-component for added variation.
+    /// </summary>
+    /// <param name="x">The x-coordinate in world space.</param>
+    /// <param name="z">The z-coordinate in world space.</param>
+    /// <returns>The calculated wave height at the given position.</returns>
+    public float GetWaveHeight(float x, float z)
     {
-        return amplitude * Mathf.Sin(x / wavelength + offset);
+        float primaryWave = primaryAmplitude * Mathf.Sin((x / primaryWavelength) + (timeElapsed * primarySpeed));
+        float secondaryWave = secondaryAmplitude * Mathf.Sin((x / secondaryWavelength) + (timeElapsed * secondarySpeed));
+        float zComponent = 0.15f * Mathf.Sin((z / primaryWavelength) + (timeElapsed * primarySpeed * 0.9f));
+        return primaryWave + secondaryWave + zComponent;
     }
 }

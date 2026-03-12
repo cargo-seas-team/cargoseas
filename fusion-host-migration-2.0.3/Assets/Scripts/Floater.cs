@@ -14,7 +14,7 @@ public class Floater : MonoBehaviour
     private void FixedUpdate()
     {
         rb.AddForceAtPosition(Physics.gravity / floaterCount, transform.position, ForceMode.Acceleration);
-        float waveHeight = WaveManager.Instance.GetWaveHeight(transform.position.x);
+        float waveHeight = WaveManager.Instance.GetWaveHeight(transform.position.x, transform.position.z);
         if (transform.position.y < waveHeight)
         {
             float displacementMultiplier = Mathf.Clamp01(-(transform.position.y - waveHeight) / depthBeforeSubmerged) * displacementAmount;

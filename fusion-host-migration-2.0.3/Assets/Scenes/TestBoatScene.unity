@@ -182,10 +182,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 177a0c8b376dcd247a6b2e16cf92fb01, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  amplitude: 1
-  wavelength: 2
-  speed: 1
-  offset: 0
+  primaryAmplitude: 1
+  primaryWavelength: 20
+  primarySpeed: 1.2
+  secondaryAmplitude: 0.3
+  secondaryWavelength: 7
+  secondarySpeed: 0.8
 --- !u!1 &360696491
 GameObject:
   m_ObjectHideFlags: 0
