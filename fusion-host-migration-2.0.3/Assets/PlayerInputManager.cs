@@ -23,6 +23,7 @@ public class PlayerInputManager : MonoBehaviour
     private float stashLeftHeldTime;
     public InputAction stashRightAction;
     private float stashRightHeldTime;
+
     // Start is called before the first frame update
     void OnEnable()
     {
@@ -90,6 +91,9 @@ public class PlayerInputManager : MonoBehaviour
     {
         return isHeld ? heldTime + delta : 0f;
     }
+
+
+
 }
 
 public struct PlayerInput : INetworkInput

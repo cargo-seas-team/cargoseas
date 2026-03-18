@@ -1,4 +1,5 @@
 using Fusion;
+using Fusion.Samples.HostMigration;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEditor;
@@ -9,6 +10,8 @@ public class PlayerInteractionRaycaster : NetworkBehaviour
     public float range = 5f;
     public LayerMask interactionLayer;
     public PlayerInventory inventory;
+    public FPSPlayerController player;
+
 
     public override void FixedUpdateNetwork()
     {
@@ -19,9 +22,9 @@ public class PlayerInteractionRaycaster : NetworkBehaviour
             if (hitInteractObj)
             {
                 if(input.leftHand)
-                    hitInteractObj.Interact(PlayerInventory.PlayerHand.Left, inventory);
+                    hitInteractObj.Interact(PlayerInventory.PlayerHand.Left, inventory, player);
                 else if (input.rightHand)
-                    hitInteractObj.Interact(PlayerInventory.PlayerHand.Right, inventory);
+                    hitInteractObj.Interact(PlayerInventory.PlayerHand.Right, inventory, player);
             }
         }
     }

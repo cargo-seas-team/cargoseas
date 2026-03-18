@@ -523,6 +523,7 @@ GameObject:
   - component: {fileID: 3033226838885537032}
   - component: {fileID: 7058758152067824064}
   - component: {fileID: 2068490525206100053}
+  - component: {fileID: 6141800538436320286}
   m_Layer: 0
   m_Name: Camera
   m_TagString: Untagged
@@ -614,6 +615,21 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   inventory: {fileID: 3534055484645180430}
+  player: {fileID: 9125096164263509632}
+--- !u!114 &6141800538436320286
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4558377726674816817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 320ec53daa610d9429fbce74335b7ba7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _camera: {fileID: 3033226838885537032}
+  defaultFOV: 90
 --- !u!1 &4721415893171676080
 GameObject:
   m_ObjectHideFlags: 0
@@ -1032,6 +1048,9 @@ MonoBehaviour:
   minPitch: -85
   cameraRig: {fileID: 5313042046159872269}
   _PlayerColor: {r: 0, g: 0.17201233, b: 1, a: 0}
+  interacting: 0
+  movementLocked: 0
+  lookLocked: 0
 --- !u!136 &1135986848886607986
 CapsuleCollider:
   m_ObjectHideFlags: 0

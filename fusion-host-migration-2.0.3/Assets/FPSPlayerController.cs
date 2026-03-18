@@ -1,5 +1,6 @@
 using Fusion.Addons.Physics;
 using System.Collections.Generic;
+using UnityEditor.Build;
 using UnityEngine;
 using UnityEngine.Windows;
 
@@ -28,73 +29,71 @@ namespace Fusion.Samples.HostMigration
         private Angle maxPitchAngle, minPitchAngle;
         public Transform cameraRig;
 
-        [Networked, OnChangedRender(nameof(OnChangeColor))]
+        [Networked]
         public Color PlayerColor { get; set; }
 
         List<Material> instantiatedMaterials;
+
+        public bool interacting = false;
+
+        public bool movementLocked = false;
+
+        public bool lookLocked = false;
 
         private void Awake()
         {
             maxPitchAngle = maxPitch;
             minPitchAngle = minPitch;
-            instantiatedMaterials = new List<Material>();
-            var renderers = GetComponentsInChildren<MeshRenderer>();
-            foreach (var r in renderers)
-            {
-                instantiatedMaterials.Add(r.material);
-            }
         }
 
         private void OnDestroy()
         {
-            for (int i = 0; i < instantiatedMaterials.Count; i++)
-            {
-                if (instantiatedMaterials[i] != null)
-                    Destroy(instantiatedMaterials[i]);
-            }
+        }
 
-            instantiatedMaterials.Clear();
-            instantiatedMaterials = null;
+        public void LockMovement(bool l)
+        {
+            movementLocked = l;
+        }
+
+        public void LockLook(bool l)
+        {
+            lookLocked = l;
+
+            if (lookLocked)
+            {
+                LockCursor(false);
+            }
+            else
+            {
+                LockCursor(true);
+            }
+        }
+
+        public void LockCursor(bool l)
+        {
+            if (l && Object.HasInputAuthority)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+            else if (!l && Object.HasInputAuthority)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
         }
 
         public override void Spawned()
         {
-
             Log.Info($"Player {Object.Id} spawned! {Object.InputAuthority} / {Token}");
 
             _nrb = GetComponent<NetworkRigidbody3D>();
-            if (Object.HasStateAuthority && !Object.IsResume)
-            {
-                PlayerColor = Random.ColorHSV(0f, 1f, 1f, 1f, 1f, 1f);
-            }
-            OnChangeColor();
-        }
-
-        public void Collect(InteractableController interactable)
-        {
-            if (Object.HasStateAuthority)
-            {
-                Points += interactable.Size;
-
-                Runner.PushHostMigrationSnapshot();
-            }
-        }
-
-        void OnChangeColor()
-        {
-            for (int i = 0; i < instantiatedMaterials.Count; i++)
-            {
-                var c = instantiatedMaterials[i].color;
-                c.r = PlayerColor.r;
-                c.g = PlayerColor.g;
-                c.b = PlayerColor.b;
-                instantiatedMaterials[i].color = c;
-            }
+            LockCursor(true);
         }
 
         public override void Render()
         {
-            //todo, add local camera movement code here
+            //TODO - add local movement smoothing code here
         }
 
         public override void FixedUpdateNetwork()
@@ -103,25 +102,31 @@ namespace Fusion.Samples.HostMigration
 
             if (GetInput(out PlayerInput input))
             {
-                direction = (transform.right * input.movement.normalized.x) + (transform.forward * input.movement.normalized.y);
-                if (input.holsterLeft)
+                //don't receive movement input if movement is locked
+                if (!movementLocked)
                 {
-                    inventory.Holster(PlayerInventory.PlayerHand.Left);
-                }
-                if (input.holsterRight)
-                {
-                    inventory.Holster(PlayerInventory.PlayerHand.Right);
-                }
+                    direction = (transform.right * input.movement.normalized.x) + (transform.forward * input.movement.normalized.y);
 
-                if (input.leftHand)
-                {
-                    inventory.leftHand?.onUse.Invoke(gameObject, inventory.leftHand);
-                }
-                if (input.rightHand) {
-                    inventory.rightHand?.onUse.Invoke(gameObject, inventory.rightHand);
+                    if (input.holsterLeft)
+                    {
+                        inventory.Holster(PlayerInventory.PlayerHand.Left);
+                    }
+                    if (input.holsterRight)
+                    {
+                        inventory.Holster(PlayerInventory.PlayerHand.Right);
+                    }
+
+                    if (input.leftHand)
+                    {
+                        //this should be a method in PlayerInventory instead
+                        inventory.leftHand?.onUse.Invoke(gameObject, inventory.leftHand);
+                    }
+                    if (input.rightHand)
+                    {
+                        inventory.rightHand?.onUse.Invoke(gameObject, inventory.rightHand);
+                    }
                 }
             }
-            
 
             if (_nrb && _nrb.Rigidbody.isKinematic == false)
             {
@@ -129,8 +134,14 @@ namespace Fusion.Samples.HostMigration
             }
 
             //clamp pitch (up/down) and apply it to camera rig
-            cameraRig.localRotation = Quaternion.Euler(cameraRig.localEulerAngles.x + (float)input.look.y, 0, 0);
-            _nrb.transform.Rotate(0, (float)input.look.x, 0);
+            //TODO - make camerarig a class that can apply camera effects
+
+            //don't apply camera movement if look is locked
+            if (!lookLocked)
+            {
+                cameraRig.localRotation = Quaternion.Euler(cameraRig.localEulerAngles.x + (float)input.look.y, 0, 0);
+                _nrb.transform.Rotate(0, (float)input.look.x, 0);
+            }
         }
     }
 }
