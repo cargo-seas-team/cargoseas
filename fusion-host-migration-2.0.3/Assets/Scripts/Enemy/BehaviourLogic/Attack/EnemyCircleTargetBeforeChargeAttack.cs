@@ -25,30 +25,36 @@ public class EnemyCircleTargetBeforeChargeAttack : EnemyAttackSOBase
 
     public override void DoFrameUpdateLogic()
     {
-        base.DoFrameUpdateLogic();
-
+        // Keep enemy flat
         Vector3 position = enemy.transform.position;
-        position.y = 0; // Keep the enemy on the ground
+        position.y = 0;
         enemy.transform.position = position;
-        
+
         timer += Time.deltaTime;
+
         if (timer < timeTillCharge)
         {
-            enemy.transform.RotateAround(playerTransform.position, Vector3.up, circleSpeed * Time.deltaTime);
+            // Advance the angle
             angle += circleSpeed * Time.deltaTime * Mathf.Deg2Rad;
-            // Calculate the new position on the circle
+
+            // Drive position directly from angle — no RotateAround needed
             Vector3 offset = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * circleRadius;
-            enemy.transform.rotation = Quaternion.LookRotation(offset);
+            enemy.transform.position = playerTransform.position + offset;
+
+            // The tangent of a circle is perpendicular to the radius
+            // Rotating offset 90 degrees on Y gives the forward-facing direction along the circle
+            Vector3 tangent = new Vector3(-Mathf.Sin(angle), 0, Mathf.Cos(angle));
+            enemy.transform.rotation = Quaternion.LookRotation(tangent);
         }
         else
         {
-            // Charge towards the target
-            Vector3 chargeDirection = (playerTransform.transform.position - enemy.transform.position).normalized;
-            Vector3 chargeVelocity = chargeDirection * chargeSpeed * Time.deltaTime;
-            if (chargeVelocity != Vector3.zero)            {
-                enemy.transform.rotation = Quaternion.LookRotation(chargeVelocity);
-            }
-            enemy.Move(chargeVelocity);
+            // Zero Y before normalizing to prevent upward tilt
+            Vector3 chargeDirection = playerTransform.position - enemy.transform.position;
+            chargeDirection.y = 0;
+            chargeDirection.Normalize();
+
+            enemy.transform.rotation = Quaternion.LookRotation(chargeDirection);
+            enemy.Move(chargeDirection * chargeSpeed * Time.deltaTime);
         }
     }
 
