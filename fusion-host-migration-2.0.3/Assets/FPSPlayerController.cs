@@ -1,6 +1,5 @@
 using Fusion.Addons.Physics;
 using System.Collections.Generic;
-using UnityEditor.Build;
 using UnityEngine;
 using UnityEngine.Windows;
 
@@ -88,6 +87,13 @@ namespace Fusion.Samples.HostMigration
             Log.Info($"Player {Object.Id} spawned! {Object.InputAuthority} / {Token}");
 
             _nrb = GetComponent<NetworkRigidbody3D>();
+
+            if (Object.HasInputAuthority)
+            {
+                var inputManager = GetComponent<PlayerInputManager>();
+                GameController.Instance.SetInputManager(inputManager);
+            }
+
             LockCursor(true);
         }
 
@@ -98,6 +104,7 @@ namespace Fusion.Samples.HostMigration
 
         public override void FixedUpdateNetwork()
         {
+            Debug.Log($"HasInput: {GetInput(out PlayerInput i)} | HasState: {Object.HasStateAuthority} | HasInputAuth: {Object.HasInputAuthority}");
             Vector3 direction = default;
 
             if (GetInput(out PlayerInput input))

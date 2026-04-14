@@ -10,7 +10,7 @@ using UnityEngine.Events;
 /// </summary>
 public class PlayerInteractionObject : NetworkBehaviour
 {
-    public UnityEvent<PlayerInventory.PlayerHand, PlayerInventory, FPSPlayerController>  onInteract;
+    [Networked] public UnityEvent<PlayerInventory.PlayerHand, PlayerInventory, FPSPlayerController>  onInteract { get; set; }
     public string requiredHeldItem; //this is placeholder, there should be a better system of associating held item types <-> world interactables. enums?
     //requiredHeldItem also allows for "empty" to mean that the player has to have an empty hand to use the interactionobject
 
@@ -32,5 +32,22 @@ public class PlayerInteractionObject : NetworkBehaviour
         {
             onInteract.Invoke(h, inventory, player);
         }
+    }
+
+    [Rpc(RpcSources.InputAuthority, RpcTargets.All)]
+    public void InvokeOnInteract()
+    {
+        onInteract.Invoke();
+    }
+
+    [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+    public void RPC_RequestInteract(NetworkObject interactable)
+    {
+
+    }
+
+    public void HandleInteract()
+    {
+        onInteract.Invoke();
     }
 }

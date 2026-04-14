@@ -23,7 +23,7 @@ public class Interactable : PlayerInteractionObject
     public bool multiUse;
 
     //reference to player currently locked to this
-    public FPSPlayerController currentPlayer;
+    [Networked] public FPSPlayerController currentPlayer { get; set; }
 
     //PlayerInteractionObject only has onInteract
     public UnityEvent<PlayerInventory.PlayerHand, PlayerInventory, FPSPlayerController> onEndInteract;
@@ -51,12 +51,13 @@ public class Interactable : PlayerInteractionObject
     {
         if (currentPlayer != null && currentPlayer.GetInput(out PlayerInput input))
         {
-            if (input.holsterLeft | input.holsterRight)
+            if (input.holsterLeft || input.holsterRight)
             {
                 onEndInteract.Invoke(PlayerInventory.PlayerHand.Left, null, currentPlayer);
             }
         }
     }
+
 
     public void LockOnInteraction(PlayerInventory.PlayerHand h, PlayerInventory inventory, FPSPlayerController player)
     {

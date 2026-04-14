@@ -17,14 +17,16 @@ public class PlayerInteractionRaycaster : NetworkBehaviour
     {
         if (Physics.Raycast(transform.position, transform.forward, out var hit, range, interactionLayer))
         {
-            GetInput(out PlayerInput input);
-            var hitInteractObj = hit.collider.GetComponent<PlayerInteractionObject>();
-            if (hitInteractObj)
+            if (GetInput(out PlayerInput input))
             {
-                if(input.leftHand)
-                    hitInteractObj.Interact(PlayerInventory.PlayerHand.Left, inventory, player);
-                else if (input.rightHand)
-                    hitInteractObj.Interact(PlayerInventory.PlayerHand.Right, inventory, player);
+                var hitInteractObj = hit.collider.GetComponent<PlayerInteractionObject>();
+                if (hitInteractObj)
+                {
+                    if (input.leftHand)
+                        RPC_RequestInteract(hitInteractObj, PlayerInventory.PlayerHand.Left);
+                    else if (input.rightHand)
+                        RPC_RequestInteract(hitInteractObj, PlayerInventory.PlayerHand.Right);
+                }
             }
         }
     }
@@ -33,5 +35,19 @@ public class PlayerInteractionRaycaster : NetworkBehaviour
     {
         Gizmos.color = Color.yellow;
         Gizmos.DrawLine(transform.position, transform.position + (transform.forward*range));
+    }
+
+    /// <summary>
+    /// To work over the network correctly, you have to send an RPC
+    /// </summary>
+    /// <param name="target"></param>
+    /// <param name="hand"></param>
+    [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+    public void RPC_RequestInteract(PlayerInteractionObject interactable, PlayerInventory.PlayerHand hand)
+    {
+        if (interactable != null)
+        {
+            interactable.Interact(hand, inventory, player);
+        }
     }
 }

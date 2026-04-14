@@ -342,14 +342,6 @@ namespace Fusion.Samples.HostMigration {
 
       await Task.Yield();
 
-      for (var i = 0; i < 3; i++) {
-        runner.Spawn(_goalPrefab);
-      }
-
-      for (var i = 0; i < 10; i++) {
-        await Task.Delay(5);
-        runner.Spawn(_interactablePrefab);
-      }
     }
 
     private static bool ExpandButton(string text) {
@@ -418,10 +410,6 @@ namespace Fusion.Samples.HostMigration {
           _playersMap[playerToken]    = playerInstance;
           _playerCharacterMap[player] = playerInstance;
 
-          if(player == runner.LocalPlayer)
-                    {
-                        inputManager = playerInstance.gameObject.GetComponent<PlayerInputManager>();
-                    }
         }
 
         PushNewSnapshot(runner);
@@ -624,6 +612,11 @@ namespace Fusion.Samples.HostMigration {
     public void OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ReliableKey key, ArraySegment<byte> data) { }
     public void OnReliableDataProgress(NetworkRunner runner, PlayerRef player, ReliableKey key, float progress) { }
 
-    #endregion
-  }
+        #endregion
+
+        public void SetInputManager(PlayerInputManager manager)
+        {
+            inputManager = manager;
+        }
+    }
 }
