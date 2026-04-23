@@ -25,6 +25,13 @@ public class EnemyCircleTargetBeforeChargeAttack : EnemyAttackSOBase
 
     public override void DoFrameUpdateLogic()
     {
+        base.DoFrameUpdateLogic();
+    }
+
+    public override void DoPhysicsUpdateLogic()
+    {
+        base.DoPhysicsUpdateLogic();
+
         // Keep enemy flat
         Vector3 position = enemy.transform.position;
         position.y = 0;
@@ -56,11 +63,6 @@ public class EnemyCircleTargetBeforeChargeAttack : EnemyAttackSOBase
             enemy.transform.rotation = Quaternion.LookRotation(chargeDirection);
             enemy.Move(chargeDirection * chargeSpeed * Time.deltaTime);
         }
-    }
-
-    public override void DoPhysicsUpdateLogic()
-    {
-        base.DoPhysicsUpdateLogic();
     }
 
     public override void DoAnimationTriggerEventLogic(Enemy.AnimationTriggerType triggerType)

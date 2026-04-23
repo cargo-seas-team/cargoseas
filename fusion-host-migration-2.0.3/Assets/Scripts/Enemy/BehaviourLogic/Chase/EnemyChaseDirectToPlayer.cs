@@ -21,6 +21,11 @@ public class EnemyChaseDirectToPlayer : EnemyChaseSOBase
     public override void DoFrameUpdateLogic()
     {
         base.DoFrameUpdateLogic();
+    }
+
+    public override void DoPhysicsUpdateLogic()
+    {
+        base.DoPhysicsUpdateLogic();
 
         Vector3 moveDirection = (playerTransform.position - enemy.transform.position).normalized;
         Vector3 velocity = moveDirection * enemy.speed * chaseSpeedMultiplier * Time.deltaTime;
@@ -35,11 +40,6 @@ public class EnemyChaseDirectToPlayer : EnemyChaseSOBase
         enemy.transform.position = position;
         
         enemy.Move(velocity);
-    }
-
-    public override void DoPhysicsUpdateLogic()
-    {
-        base.DoPhysicsUpdateLogic();
     }
 
     public override void DoAnimationTriggerEventLogic(Enemy.AnimationTriggerType triggerType)

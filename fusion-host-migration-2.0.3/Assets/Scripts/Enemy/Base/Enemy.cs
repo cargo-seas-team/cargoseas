@@ -64,10 +64,10 @@ public class Enemy : MonoBehaviour
         stateMachine.currentState.FrameUpdate();
     }
 
-    // void FixedUpdate()
-    // {
-    //     stateMachine.currentState.PhysicsUpdate();
-    // }
+    void FixedUpdate()
+    {
+        stateMachine.currentState.PhysicsUpdate();
+    }
 
     public virtual void TakeDamage(float damageAmount)
     {

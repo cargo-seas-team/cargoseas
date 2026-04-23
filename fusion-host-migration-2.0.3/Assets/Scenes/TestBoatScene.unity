@@ -130,6 +130,10 @@ PrefabInstance:
   m_Modification:
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4435487418078930371, guid: 84e3c25b84a22e241b0377fc5aa32854, type: 3}
+      propertyPath: m_Radius
+      value: 45.65
+      objectReference: {fileID: 0}
     - target: {fileID: 4435487418190172842, guid: 84e3c25b84a22e241b0377fc5aa32854, type: 3}
       propertyPath: m_RootOrder
       value: 4
@@ -178,6 +182,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Shark
       objectReference: {fileID: 0}
+    - target: {fileID: 4435487418190172855, guid: 84e3c25b84a22e241b0377fc5aa32854, type: 3}
+      propertyPath: speed
+      value: 500
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 84e3c25b84a22e241b0377fc5aa32854, type: 3}
 --- !u!1 &210060002
@@ -192,6 +200,7 @@ GameObject:
   - component: {fileID: 210060003}
   - component: {fileID: 210060005}
   - component: {fileID: 210060006}
+  - component: {fileID: 210060007}
   m_Layer: 0
   m_Name: Ocean
   m_TagString: Untagged
@@ -260,6 +269,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   floaterPrefab: {fileID: 7465373074133392030, guid: 5168d0afafb778b408bd1d83ae74470f, type: 3}
   floatersPerChunk: 3
+--- !u!114 &210060007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 210060002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a8e37a139271414888a6b0d05e7290c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cratePrefab: {fileID: 7465373074133392030, guid: 2ebfdbf3f21c87441ab5fea47662e911, type: 3}
+  cratesPerChunk: 1
 --- !u!1 &360696491
 GameObject:
   m_ObjectHideFlags: 0
@@ -310,66 +333,6 @@ MonoBehaviour:
   waterDrag: 0.99
   waterAngularDrag: 0.5
   floaterCount: 4
---- !u!54 &766337455 stripped
-Rigidbody:
-  m_CorrespondingSourceObject: {fileID: 4435487418190172840, guid: 84e3c25b84a22e241b0377fc5aa32854, type: 3}
-  m_PrefabInstance: {fileID: 142525306}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &766337460 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4435487418190172842, guid: 84e3c25b84a22e241b0377fc5aa32854, type: 3}
-  m_PrefabInstance: {fileID: 142525306}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &987569857
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 987569858}
-  - component: {fileID: 987569859}
-  m_Layer: 0
-  m_Name: Floater
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &987569858
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 987569857}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 766337460}
-  m_RootOrder: 2
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &987569859
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 987569857}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eda19e09df543fe4e8b16b5364e67729, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  rb: {fileID: 766337455}
-  depthBeforeSubmerged: 1
-  displacementAmount: 3
-  waterDrag: 0.99
-  waterAngularDrag: 0.5
-  floaterCount: 1
 --- !u!1 &1380862211
 GameObject:
   m_ObjectHideFlags: 0
