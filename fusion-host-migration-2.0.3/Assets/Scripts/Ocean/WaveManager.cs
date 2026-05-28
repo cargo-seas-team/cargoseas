@@ -24,6 +24,13 @@ public class WaveManager : MonoBehaviour
 
     private float timeElapsed = 0f;
 
+    [Range(0f, 5f)]
+    public float calmAmplitude = 0.5f;
+    [Range(0f, 5f)]
+    public float stormAmplitude = 2.0f;
+    [Range(0f, 5f)]
+    public float transitionSpeed = 1.0f;
+
     void Awake()
     {
         if (Instance == null)
@@ -39,6 +46,9 @@ public class WaveManager : MonoBehaviour
     void Update()
     {
         timeElapsed += Time.deltaTime;
+
+        float targetAmplitude = Mathf.Lerp(calmAmplitude, stormAmplitude, WeatherManager.Instance.intensity);
+        primaryAmplitude = Mathf.Lerp(primaryAmplitude, targetAmplitude, Time.deltaTime * transitionSpeed);
     }
 
     /// <summary>
