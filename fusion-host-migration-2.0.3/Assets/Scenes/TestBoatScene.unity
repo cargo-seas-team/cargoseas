@@ -199,6 +199,7 @@ GameObject:
   - component: {fileID: 210060004}
   - component: {fileID: 210060003}
   - component: {fileID: 210060005}
+  - component: {fileID: 210060008}
   - component: {fileID: 210060006}
   - component: {fileID: 210060007}
   m_Layer: 0
@@ -252,9 +253,18 @@ MonoBehaviour:
   primaryAmplitude: 1
   primaryWavelength: 20
   primarySpeed: 1.2
+  primaryDirection: 0
   secondaryAmplitude: 0.3
   secondaryWavelength: 7
   secondarySpeed: 0.8
+  secondaryDirection: 60
+  tertiaryAmplitude: 0.15
+  tertiaryWavelength: 12
+  tertiarySpeed: 0.6
+  tertiaryDirection: 130
+  calmAmplitude: 0.5
+  stormAmplitude: 2
+  transitionSpeed: 1
 --- !u!114 &210060006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -283,6 +293,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cratePrefab: {fileID: 7465373074133392030, guid: 2ebfdbf3f21c87441ab5fea47662e911, type: 3}
   cratesPerChunk: 1
+--- !u!114 &210060008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 210060002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af652709d7fa0c641af5f652ee3ca9b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  intensity: 0
 --- !u!1 &360696491
 GameObject:
   m_ObjectHideFlags: 0
