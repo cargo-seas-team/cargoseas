@@ -51,9 +51,10 @@
         "temp/": true,
         "Temp/": true
     },
-    "dotnet.defaultSolution": "fusion-host-migration-2.0.3.sln",
+    "dotnet.defaultSolution": "fusion-host-migration-2.0.3.slnx",
     "cSpell.words": [
         "Aggroed",
         "Scriptable"
-    ]
+    ],
+    "dotnet.preferCSharpExtension": true
 }
