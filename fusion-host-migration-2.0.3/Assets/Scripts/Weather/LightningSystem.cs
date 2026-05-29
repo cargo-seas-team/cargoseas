@@ -4,21 +4,21 @@ using System.Collections;
 public class LightningSystem : MonoBehaviour
 {
     [Header("Flash")]
-    [SerializeField] private Light sunLight;          // your scene directional light
-    [SerializeField] private float flashIntensity = 6f; // how bright the flash gets
+    [SerializeField] private Light sunLight; // Directional light
+    [SerializeField] private float flashIntensity = 6f;
     [SerializeField] private float flashDuration = 0.12f;
 
     [Header("Bolt")]
     [SerializeField] private LineRenderer boltRenderer;
-    [SerializeField] private float boltOriginHeight = 90f;  // how high the bolt starts
-    [SerializeField] private int boltSegments = 8;          // more = more jagged
-    [SerializeField] private float boltJitter = 6f;           // how wide the zigzag
+    [SerializeField] private float boltOriginHeight = 90f; // how high the bolt starts
+    [SerializeField] private int boltSegments = 8; // more = more jagged
+    [SerializeField] private float boltJitter = 6f; // how wide the zigzag
     [SerializeField] private float boltVisibleDuration = 0.08f;
 
     [Header("Thunder")]
     [SerializeField] private AudioSource thunderAudio;
-    [SerializeField] private AudioClip[] thunderClips;  // a few clips for variety
-    [SerializeField] private float speedOfSound = 340f;   // metres per second
+    [SerializeField] private AudioClip[] thunderClips; // a few clips for variety
+    [SerializeField] private float speedOfSound = 340f; // metres per second
     private Transform playerBoat;
 
     private float baseSunIntensity = 0.25f;
@@ -32,7 +32,6 @@ public class LightningSystem : MonoBehaviour
         if (WeatherManager.Instance != null)
             WeatherManager.Instance.OnLightningStrike += HandleStrike;
 
-        // Cache the boat reference from WeatherManager's field if needed
         playerBoat = GameObject.FindWithTag("Player")?.transform;
     }
 
@@ -42,6 +41,10 @@ public class LightningSystem : MonoBehaviour
             WeatherManager.Instance.OnLightningStrike -= HandleStrike;
     }
 
+    /// <summary>
+    /// Called by WeatherManager when a lightning strike should occur. Handles the flash, bolt, and thunder effects.
+    /// </summary>
+    /// <param name="strikePos"> The position where the lightning strike occurs. </param>
     private void HandleStrike(Vector3 strikePos)
     {
         StartCoroutine(DoFlash());
@@ -49,6 +52,10 @@ public class LightningSystem : MonoBehaviour
         StartCoroutine(PlayThunder(strikePos));
     }
 
+    /// <summary>
+    /// Handles the flash effect of a lightning strike.
+    /// </summary>
+    /// <returns>An IEnumerator for coroutine handling.</returns>
     private IEnumerator DoFlash()
     {
         if (sunLight == null) yield break;
@@ -72,6 +79,11 @@ public class LightningSystem : MonoBehaviour
         sunLight.intensity = baseSunIntensity;
     }
 
+    /// <summary>
+    /// Draws the lightning bolt from the sky to the strike position.
+    /// </summary>
+    /// <param name="strikePos">The position where the lightning strike occurs.</param>
+    /// <returns>An IEnumerator for coroutine handling.</returns>
     private IEnumerator DrawBolt(Vector3 strikePos)
     {
         if (boltRenderer == null) yield break;
@@ -99,6 +111,11 @@ public class LightningSystem : MonoBehaviour
         boltRenderer.enabled = false;
     }
 
+    /// <summary>
+    /// Plays the thunder sound effect for a lightning strike.
+    /// </summary>
+    /// <param name="strikePos">The position where the lightning strike occurs.</param>
+    /// <returns>An IEnumerator for coroutine handling.</returns>
     private IEnumerator PlayThunder(Vector3 strikePos)
     {
         if (thunderAudio == null || thunderClips.Length == 0) yield break;

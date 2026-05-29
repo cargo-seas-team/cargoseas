@@ -55,6 +55,11 @@ public class WeatherManager : MonoBehaviour
         UpdateLightning();
     }
 
+    /// <summary>
+    /// Transitions the weather to a new state over a specified duration.
+    /// </summary>
+    /// <param name="newState">The target weather state.</param>
+    /// <param name="duration">The duration over which to transition.</param>
     public void TransitionToWeather(WeatherState newState, float duration = 5f) {
         if (weatherTransitionCoroutine != null) StopCoroutine(weatherTransitionCoroutine);
         currentWeatherState = newState;
@@ -68,6 +73,11 @@ public class WeatherManager : MonoBehaviour
         lightTransitionCoroutine = StartCoroutine(LerpLightIntensity(targetLightIntensity, duration));
     }
 
+    /// <summary>
+    /// Updates the lightning timer and triggers lightning strikes when appropriate.
+    /// Lightning strikes occur more frequently as intensity increases.
+    /// Strikes are spawned at random positions near the player's boat.
+    /// </summary> <returns></returns>
     void UpdateLightning()
     {
         if (intensity < 0.1f) return; // no lightning in calm weather
@@ -85,6 +95,12 @@ public class WeatherManager : MonoBehaviour
         lightningTimer = UnityEngine.Random.Range(minInterval, maxInterval) / intensity;
     }
 
+    /// <summary>
+    /// Smoothly interpolates the weather intensity over a specified duration.
+    /// </summary>
+    /// <param name="newIntensity">The target intensity value.</param>
+    /// <param name="duration">The duration over which to interpolate.</param>
+    /// <returns>An IEnumerator for coroutine handling.</returns>
     private IEnumerator LerpIntensity(float newIntensity, float duration) {
         float start = intensity;
         float elapsed = 0f;
@@ -97,6 +113,12 @@ public class WeatherManager : MonoBehaviour
         intensity = newIntensity;
     }
 
+    /// <summary>
+    /// Smoothly interpolates the directional light's intensity over a specified duration.
+    /// </summary>
+    /// <param name="newIntensity">The target intensity value.</param>
+    /// <param name="duration">The duration over which to interpolate.</param>
+    /// <returns>An IEnumerator for coroutine handling.</returns>
     private IEnumerator LerpLightIntensity(float newIntensity, float duration) {
         float start = directionalLight.intensity;
         float elapsed = 0f;
