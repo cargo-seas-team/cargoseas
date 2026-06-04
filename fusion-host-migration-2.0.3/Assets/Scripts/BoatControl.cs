@@ -23,5 +23,11 @@ public class BoatControl : MonoBehaviour
         {
             rb.AddForce(WindForce.Instance.GetWindForce(rb.mass, 0.15f), ForceMode.Force);
         }
+
+        if (TornadoController.Instance != null)
+        {
+            Vector3 tornadoForce = TornadoController.Instance.GetForceAtPosition(transform.position);
+            rb.AddForce(tornadoForce * 0.6f, ForceMode.Force);
+        }
     }
 }

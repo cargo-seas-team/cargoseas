@@ -5201,6 +5201,7 @@ MonoBehaviour:
   lightningRadius: 80
   minInterval: 3
   maxInterval: 12
+  tornadoPrefab: {fileID: 663490654033794750, guid: 96618e3c594cbc046b6cffedec739c52, type: 3}
 --- !u!114 &210060009
 MonoBehaviour:
   m_ObjectHideFlags: 0

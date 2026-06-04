@@ -30,5 +30,10 @@ public class Floater : MonoBehaviour
         {
             rb.AddForce(WindForce.Instance.GetWindForce(rb.mass), ForceMode.Force);
         }
+
+        if (TornadoController.Instance != null)
+        {
+            rb.AddForce(TornadoController.Instance.GetForceAtPosition(transform.position), ForceMode.Force);
+        }
     }
 }
