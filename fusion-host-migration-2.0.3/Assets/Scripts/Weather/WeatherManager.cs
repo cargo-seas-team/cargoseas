@@ -5,8 +5,8 @@ using UnityEngine;
 
 public enum WeatherState {
     Calm,
-    Storm,
     Rainy,
+    Storm,
     Tornado
 }
 
@@ -67,6 +67,20 @@ public class WeatherManager : MonoBehaviour
             }
         }
 
+        if (Input.GetKeyDown(KeyCode.S))
+        {
+            if (currentWeatherState != WeatherState.Storm) {
+                TransitionToWeather(WeatherState.Storm);
+            } else {
+                TransitionToWeather(WeatherState.Calm);
+            }
+        }
+
+        if (Input.GetKeyDown(KeyCode.C))
+        {
+            TransitionToWeather(WeatherState.Calm);
+        }
+
         UpdateLightning();
     }
 
@@ -83,7 +97,16 @@ public class WeatherManager : MonoBehaviour
         if (weatherTransitionCoroutine != null) StopCoroutine(weatherTransitionCoroutine);
         currentWeatherState = newState;
 
-        float targetIntensity = (newState == WeatherState.Calm) ? 0f : 1f;
+        float targetIntensity = 0f;
+        if (newState == WeatherState.Calm) {
+            targetIntensity = 0f;
+        } else if (newState == WeatherState.Rainy) {
+            targetIntensity = 0.5f;
+        } else if (newState == WeatherState.Storm) {
+            targetIntensity = 0.75f;
+        } else if (newState == WeatherState.Tornado) {
+            targetIntensity = 1f;
+        }
         if (weatherTransitionCoroutine != null) StopCoroutine(weatherTransitionCoroutine);
         weatherTransitionCoroutine = StartCoroutine(LerpIntensity(targetIntensity, duration));
 
@@ -101,7 +124,7 @@ public class WeatherManager : MonoBehaviour
     /// </summary> <returns></returns>
     void UpdateLightning()
     {
-        if (intensity < 0.1f) return; // no lightning in calm weather
+        if (intensity < 0.51f) return; // no lightning in calm or light rain
 
         lightningTimer -= Time.deltaTime;
         if (lightningTimer > 0f) return;
