@@ -25,15 +25,5 @@ public class Floater : MonoBehaviour
             rb.AddForce(displacementMultiplier * Time.fixedDeltaTime * waterDrag * -rb.velocity, ForceMode.VelocityChange);
             rb.AddTorque(displacementMultiplier * Time.fixedDeltaTime * waterAngularDrag * -rb.angularVelocity, ForceMode.VelocityChange);
         }
-
-        if (WindForce.Instance != null)
-        {
-            rb.AddForce(WindForce.Instance.GetWindForce(rb.mass), ForceMode.Force);
-        }
-
-        if (TornadoController.Instance != null)
-        {
-            rb.AddForce(TornadoController.Instance.GetForceAtPosition(transform.position), ForceMode.Force);
-        }
     }
 }

@@ -51,9 +51,9 @@ MonoBehaviour:
   directionChangeInterval: 7
   outerRadius: 60
   innerRadius: 8
-  suctionForce: 25
-  rotationalForce: 45
-  upliftForce: 15
+  suctionForce: 250
+  rotationalForce: 450
+  upliftForce: 150
   funnelParticles: {fileID: 663490655111090742}
   debrisParticles: {fileID: 663490654682170517}
   splashParticles: {fileID: 2978641730970494035}

@@ -18,16 +18,5 @@ public class BoatControl : MonoBehaviour
 
         Vector3 torque = Vector3.up * turnInput * turnTorque;
         rb.AddTorque(torque, ForceMode.Force);
-
-        if (WindForce.Instance != null)
-        {
-            rb.AddForce(WindForce.Instance.GetWindForce(rb.mass, 0.15f), ForceMode.Force);
-        }
-
-        if (TornadoController.Instance != null)
-        {
-            Vector3 tornadoForce = TornadoController.Instance.GetForceAtPosition(transform.position);
-            rb.AddForce(tornadoForce * 0.6f, ForceMode.Force);
-        }
     }
 }

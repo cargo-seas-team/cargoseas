@@ -5,7 +5,7 @@ using UnityEngine;
 public class Crates : MonoBehaviour
 {
     public Rigidbody rb;
-    public float currentStrength = 10f; // strength of wave/current-driven drift
+    public float currentStrength = 100f; // strength of wave/current-driven drift
     public float slopeEpsilon = 0.5f; // sample distance for wave slope
     public float submersionThreshold = 0.5f; // how close to surface to apply drift
     public float perlinScale = 0.1f; // scale for Perlin noise jitter

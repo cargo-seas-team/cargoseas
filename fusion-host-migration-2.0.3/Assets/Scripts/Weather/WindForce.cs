@@ -40,11 +40,10 @@ public class WindForce : MonoBehaviour
     /// <summary>
     /// Calculates the wind force to apply to an object based on its mass. Objects with more mass will be more affected by the wind.
     /// </summary>
-    /// <param name="mass">The mass of the object.</param>
     /// <param name="massScale">A scaling factor to adjust the influence of mass on the wind force.</param>
     /// <returns>The calculated wind force as a Vector3.</returns>
-    public Vector3 GetWindForce(float mass = 1f, float massScale = 0.08f)
+    public Vector3 GetWindForce(float massScale = 0.08f)
     {
-        return currentWind * mass * massScale;
+        return currentWind * massScale;
     }
 }
