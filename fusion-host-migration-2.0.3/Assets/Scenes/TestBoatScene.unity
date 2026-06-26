@@ -4951,7 +4951,7 @@ MonoBehaviour:
   followTarget: {fileID: 1680994976}
   rainAudio: {fileID: 0}
   maxEmissionRate: 2000
-  followHeight: 30
+  followHeight: 50
   windInfluence: 0.4
 --- !u!1001 &142525306
 PrefabInstance:
@@ -4978,7 +4978,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4435487418190172842, guid: 84e3c25b84a22e241b0377fc5aa32854, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 12.7
+      value: 100.8
       objectReference: {fileID: 0}
     - target: {fileID: 4435487418190172842, guid: 84e3c25b84a22e241b0377fc5aa32854, type: 3}
       propertyPath: m_LocalRotation.w
@@ -5008,13 +5008,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4435487418190172842, guid: 84e3c25b84a22e241b0377fc5aa32854, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4435487418190172846, guid: 84e3c25b84a22e241b0377fc5aa32854, type: 3}
       propertyPath: m_Name
       value: Shark
       objectReference: {fileID: 0}
     - target: {fileID: 4435487418190172846, guid: 84e3c25b84a22e241b0377fc5aa32854, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4435487418190172855, guid: 84e3c25b84a22e241b0377fc5aa32854, type: 3}
       propertyPath: speed
@@ -5780,7 +5784,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 2, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 1380862212}
   - {fileID: 360696492}

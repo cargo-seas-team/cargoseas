@@ -38,6 +38,9 @@ public class WaveManager : MonoBehaviour
     public float tertiaryDirection = 130f;
 
     private float timeElapsed = 0f;
+    private float primaryCos, primarySin;
+    private float secondaryCos, secondarySin;
+    private float tertiaryCos, tertiarySin;
 
     [Range(0f, 5f)]
     public float calmAmplitude = 0.5f;
@@ -64,6 +67,20 @@ public class WaveManager : MonoBehaviour
 
         float targetAmplitude = Mathf.Lerp(calmAmplitude, stormAmplitude, WeatherManager.Instance.intensity);
         primaryAmplitude = Mathf.Lerp(primaryAmplitude, targetAmplitude, Time.deltaTime * transitionSpeed);
+
+        // Direction angles rarely change — caching cos/sin here means GetWaveHeight
+        // no longer recomputes them on every single vertex call
+        float pRad = primaryDirection * Mathf.Deg2Rad;
+        primaryCos = Mathf.Cos(pRad); 
+        primarySin = Mathf.Sin(pRad);
+
+        float sRad = secondaryDirection * Mathf.Deg2Rad;
+        secondaryCos = Mathf.Cos(sRad); 
+        secondarySin = Mathf.Sin(sRad);
+
+        float tRad = tertiaryDirection * Mathf.Deg2Rad;
+        tertiaryCos = Mathf.Cos(tRad); 
+        tertiarySin = Mathf.Sin(tRad);
     }
 
     /// <summary>
@@ -74,16 +91,13 @@ public class WaveManager : MonoBehaviour
     /// <returns>The calculated wave height at the given position.</returns>
     public float GetWaveHeight(float x, float z)
     {
-        float primaryRad = primaryDirection * Mathf.Deg2Rad;
-        float primaryDot = x * Mathf.Cos(primaryRad) + z * Mathf.Sin(primaryRad);
+        float primaryDot = x * primaryCos + z * primarySin;
         float primaryWave = primaryAmplitude * Mathf.Sin((primaryDot / primaryWavelength) + (timeElapsed * primarySpeed));
 
-        float secondaryRad = secondaryDirection * Mathf.Deg2Rad;
-        float secondaryDot = x * Mathf.Cos(secondaryRad) + z * Mathf.Sin(secondaryRad);
+        float secondaryDot = x * secondaryCos + z * secondarySin;
         float secondaryWave = secondaryAmplitude * Mathf.Sin((secondaryDot / secondaryWavelength) + (timeElapsed * secondarySpeed));
 
-        float tertiaryRad = tertiaryDirection * Mathf.Deg2Rad;
-        float tertiaryDot = x * Mathf.Cos(tertiaryRad) + z * Mathf.Sin(tertiaryRad);
+        float tertiaryDot = x * tertiaryCos + z * tertiarySin;
         float tertiaryWave = tertiaryAmplitude * Mathf.Sin((tertiaryDot / tertiaryWavelength) + (timeElapsed * tertiarySpeed));
 
         return primaryWave + secondaryWave + tertiaryWave;
