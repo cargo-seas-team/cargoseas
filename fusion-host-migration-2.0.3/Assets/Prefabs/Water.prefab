@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 7054147220117175042}
   - component: {fileID: 7054147220117175041}
   - component: {fileID: 7054147220117175040}
-  - component: {fileID: 7054147220117175052}
   m_Layer: 0
   m_Name: Water
   m_TagString: Untagged
@@ -62,7 +61,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 3327fb240cdd71b4f952e11a939ae6ec, type: 2}
+  - {fileID: 2100000, guid: ed87cdf5ecf4fe548a58cc2c763c5f70, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -84,15 +83,3 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &7054147220117175052
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7054147220117175046}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0b071dd3cb934ad41a38d92f07b1601b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 

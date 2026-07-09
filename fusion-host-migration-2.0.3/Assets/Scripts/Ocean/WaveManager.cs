@@ -81,6 +81,25 @@ public class WaveManager : MonoBehaviour
         float tRad = tertiaryDirection * Mathf.Deg2Rad;
         tertiaryCos = Mathf.Cos(tRad); 
         tertiarySin = Mathf.Sin(tRad);
+
+        Shader.SetGlobalFloat("_WaveTime", timeElapsed);
+        Shader.SetGlobalFloat("_PrimaryAmp", primaryAmplitude);
+        Shader.SetGlobalFloat("_PrimaryWavelength", primaryWavelength);
+        Shader.SetGlobalFloat("_PrimarySpeed", primarySpeed);
+        Shader.SetGlobalFloat("_PrimaryCos", primaryCos);
+        Shader.SetGlobalFloat("_PrimarySin", primarySin);
+
+        Shader.SetGlobalFloat("_SecondaryAmp", secondaryAmplitude);
+        Shader.SetGlobalFloat("_SecondaryWavelength", secondaryWavelength);
+        Shader.SetGlobalFloat("_SecondarySpeed", secondarySpeed);
+        Shader.SetGlobalFloat("_SecondaryCos", secondaryCos);
+        Shader.SetGlobalFloat("_SecondarySin", secondarySin);
+
+        Shader.SetGlobalFloat("_TertiaryAmp", tertiaryAmplitude);
+        Shader.SetGlobalFloat("_TertiaryWavelength", tertiaryWavelength);
+        Shader.SetGlobalFloat("_TertiarySpeed", tertiarySpeed);
+        Shader.SetGlobalFloat("_TertiaryCos", tertiaryCos);
+        Shader.SetGlobalFloat("_TertiarySin", tertiarySin);
     }
 
     /// <summary>
