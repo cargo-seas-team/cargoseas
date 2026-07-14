@@ -27,6 +27,7 @@ Shader "Custom/OceanWave"
         float _PrimaryAmp, _PrimaryWavelength, _PrimarySpeed, _PrimaryCos, _PrimarySin;
         float _SecondaryAmp, _SecondaryWavelength, _SecondarySpeed, _SecondaryCos, _SecondarySin;
         float _TertiaryAmp, _TertiaryWavelength, _TertiarySpeed, _TertiaryCos, _TertiarySin;
+        float _RogueWaveBoost;
 
         sampler2D _MainTex;
 
@@ -34,7 +35,7 @@ Shader "Custom/OceanWave"
         // This runs in parallel on the GPU for every vertex of every tile simultaneously.
         float WaveHeight(float x, float z)
         {
-            float p = _PrimaryAmp * sin((x*_PrimaryCos + z*_PrimarySin) / _PrimaryWavelength + _WaveTime * _PrimarySpeed);
+            float p = (_PrimaryAmp + _RogueWaveBoost) * sin((x*_PrimaryCos + z*_PrimarySin) / _PrimaryWavelength + _WaveTime * _PrimarySpeed);
             float s = _SecondaryAmp * sin((x*_SecondaryCos + z*_SecondarySin) / _SecondaryWavelength + _WaveTime * _SecondarySpeed);
             float t = _TertiaryAmp * sin((x*_TertiaryCos + z*_TertiarySin) / _TertiaryWavelength + _WaveTime * _TertiarySpeed);
             return p + s + t;

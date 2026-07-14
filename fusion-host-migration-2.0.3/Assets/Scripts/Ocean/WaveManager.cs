@@ -37,6 +37,9 @@ public class WaveManager : MonoBehaviour
     [Range(0f, 360f)]
     public float tertiaryDirection = 130f;
 
+    private float rogueWaveBoost = 0f;
+    private Coroutine rogueWaveCoroutine;
+
     private float timeElapsed = 0f;
     private float primaryCos, primarySin;
     private float secondaryCos, secondarySin;
@@ -100,6 +103,8 @@ public class WaveManager : MonoBehaviour
         Shader.SetGlobalFloat("_TertiarySpeed", tertiarySpeed);
         Shader.SetGlobalFloat("_TertiaryCos", tertiaryCos);
         Shader.SetGlobalFloat("_TertiarySin", tertiarySin);
+
+        Shader.SetGlobalFloat("_RogueWaveBoost", rogueWaveBoost);
     }
 
     /// <summary>
@@ -111,7 +116,7 @@ public class WaveManager : MonoBehaviour
     public float GetWaveHeight(float x, float z)
     {
         float primaryDot = x * primaryCos + z * primarySin;
-        float primaryWave = primaryAmplitude * Mathf.Sin((primaryDot / primaryWavelength) + (timeElapsed * primarySpeed));
+        float primaryWave = (primaryAmplitude + rogueWaveBoost) * Mathf.Sin((primaryDot / primaryWavelength) + (timeElapsed * primarySpeed));
 
         float secondaryDot = x * secondaryCos + z * secondarySin;
         float secondaryWave = secondaryAmplitude * Mathf.Sin((secondaryDot / secondaryWavelength) + (timeElapsed * secondarySpeed));
@@ -119,6 +124,39 @@ public class WaveManager : MonoBehaviour
         float tertiaryDot = x * tertiaryCos + z * tertiarySin;
         float tertiaryWave = tertiaryAmplitude * Mathf.Sin((tertiaryDot / tertiaryWavelength) + (timeElapsed * tertiarySpeed));
 
+        print($"WaveManager.GetWaveHeight: primaryWave={primaryWave}, secondaryWave={secondaryWave}, tertiaryWave={tertiaryWave}, rogueWaveBoost={rogueWaveBoost}");
         return primaryWave + secondaryWave + tertiaryWave;
+    }
+
+    public void TriggerRogueWave(float boost = 4f, float buildTime = 4f, float holdTime = 6f, float fadeTime = 10f)
+    {
+        if (rogueWaveCoroutine != null) StopCoroutine(rogueWaveCoroutine);
+        rogueWaveCoroutine = StartCoroutine(RogueWaveCoroutine(boost, buildTime, holdTime, fadeTime));
+    }
+
+    public IEnumerator RogueWaveCoroutine(float boost, float buildTime, float holdTime, float fadeTime)
+    {
+        // Build — wave slowly rises
+        float elapsed = 0f;
+        while (elapsed < buildTime)
+        {
+            elapsed += Time.deltaTime;
+            rogueWaveBoost = Mathf.Lerp(0f, boost, elapsed / buildTime);
+            yield return null;
+        }
+
+        // Hold — peak of the rogue wave
+        rogueWaveBoost = boost;
+        yield return new WaitForSeconds(holdTime);
+
+        // Fade — ocean settles back to normal
+        elapsed = 0f;
+        while (elapsed < fadeTime)
+        {
+            elapsed += Time.deltaTime;
+            rogueWaveBoost = Mathf.Lerp(boost, 0f, elapsed / fadeTime);
+            yield return null;
+        }
+        rogueWaveBoost = 0f;
     }
 }
