@@ -21,7 +21,7 @@ public class Grabbable : PlayerInteractionObject
     public NetworkObject spawnedVisual;
 
     // Start is called before the first frame update
-    void Start()
+    public override void Spawned()
     {
         onInteract.AddListener(Pickup);
     }

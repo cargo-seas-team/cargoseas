@@ -31,13 +31,11 @@ namespace Fusion.Samples.HostMigration
         [Networked]
         public Color PlayerColor { get; set; }
 
-        List<Material> instantiatedMaterials;
+        [Networked] public NetworkBool interacting { get; set; } = false;
 
-        public bool interacting = false;
+        [Networked] public NetworkBool movementLocked { get; set; } = false;
 
-        public bool movementLocked = false;
-
-        public bool lookLocked = false;
+        [Networked] public NetworkBool lookLocked { get; set; } = false;
 
         private void Awake()
         {
@@ -104,10 +102,9 @@ namespace Fusion.Samples.HostMigration
 
         public override void FixedUpdateNetwork()
         {
-            Debug.Log($"HasInput: {GetInput(out PlayerInput i)} | HasState: {Object.HasStateAuthority} | HasInputAuth: {Object.HasInputAuthority}");
             Vector3 direction = default;
 
-            if (GetInput(out PlayerInput input))
+            if (Object.HasStateAuthority && GetInput(out PlayerInput input))
             {
                 //don't receive movement input if movement is locked
                 if (!movementLocked)
@@ -123,15 +120,25 @@ namespace Fusion.Samples.HostMigration
                         inventory.Holster(PlayerInventory.PlayerHand.Right);
                     }
 
-                    if (input.leftHand)
+                    //TODO - this should probably be a method in PlayerInventory instead and not be affected by movement lock
+                    if (input.leftHand && inventory.leftHand)
                     {
-                        //this should be a method in PlayerInventory instead
-                        inventory.leftHand?.onUse.Invoke(gameObject, inventory.leftHand);
+                        RPC_RequestInteract(Object, PlayerInventory.PlayerHand.Left);
                     }
-                    if (input.rightHand)
+                    if (input.rightHand && inventory.rightHand)
                     {
-                        inventory.rightHand?.onUse.Invoke(gameObject, inventory.rightHand);
+                        RPC_RequestInteract(Object, PlayerInventory.PlayerHand.Right);
                     }
+                }
+
+                //clamp pitch (up/down) and apply it to camera rig
+                //TODO - make camerarig a class that can apply camera effects
+
+                //don't apply camera movement if look is locked
+                if (!lookLocked)
+                {
+                    cameraRig.localRotation = Quaternion.Euler(cameraRig.localEulerAngles.x + (float)input.look.y, 0, 0);
+                    _nrb.transform.Rotate(0, (float)input.look.x, 0);
                 }
             }
 
@@ -140,15 +147,21 @@ namespace Fusion.Samples.HostMigration
                 _nrb.Rigidbody.velocity = direction * stats.moveSpeed;
             }
 
-            //clamp pitch (up/down) and apply it to camera rig
-            //TODO - make camerarig a class that can apply camera effects
 
-            //don't apply camera movement if look is locked
-            if (!lookLocked)
-            {
-                cameraRig.localRotation = Quaternion.Euler(cameraRig.localEulerAngles.x + (float)input.look.y, 0, 0);
-                _nrb.transform.Rotate(0, (float)input.look.x, 0);
-            }
+        }
+
+        [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+        public void RPC_RequestInteract(NetworkObject interactableObject,
+                                PlayerInventory.PlayerHand hand)
+        {
+            var interactable = interactableObject.GetComponent<PlayerInteractionObject>();
+
+            if (interactable == null)
+                return;
+
+            var inventory = GetComponent<PlayerInventory>();
+
+            interactable.Interact(hand, inventory, this);
         }
     }
 }

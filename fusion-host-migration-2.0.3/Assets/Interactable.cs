@@ -28,7 +28,7 @@ public class Interactable : PlayerInteractionObject
     //PlayerInteractionObject only has onInteract
     public UnityEvent<PlayerInventory.PlayerHand, PlayerInventory, FPSPlayerController> onEndInteract;
 
-    public void Start()
+    public override void Spawned()
     {
         lockInteraction = lockMovement || lockLook;
         if (lockInteraction)
