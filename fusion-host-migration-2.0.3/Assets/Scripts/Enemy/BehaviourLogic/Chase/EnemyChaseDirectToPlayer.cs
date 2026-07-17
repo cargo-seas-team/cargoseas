@@ -21,21 +21,25 @@ public class EnemyChaseDirectToPlayer : EnemyChaseSOBase
     public override void DoFrameUpdateLogic()
     {
         base.DoFrameUpdateLogic();
-
-        Vector3 moveDirection = (playerTransform.position - enemy.transform.position).normalized;
-        Vector3 velocity = moveDirection * enemy.speed * chaseSpeedMultiplier * Time.deltaTime;
-
-        enemy.transform.rotation = Quaternion.Euler(0, 0, 0); // Keep the enemy upright
-        Vector3 position = enemy.transform.position;
-        position.y = 0; // Keep the enemy on the ground
-        enemy.transform.position = position;
-        
-        enemy.Move(velocity);
     }
 
     public override void DoPhysicsUpdateLogic()
     {
         base.DoPhysicsUpdateLogic();
+
+        Vector3 moveDirection = (playerTransform.position - enemy.transform.position).normalized;
+        Vector3 velocity = moveDirection * enemy.speed * chaseSpeedMultiplier * Time.deltaTime;
+
+        if (velocity != Vector3.zero)
+        {
+            enemy.transform.rotation = Quaternion.LookRotation(velocity);
+        }
+        
+        Vector3 position = enemy.transform.position;
+        position.y = 0; // Keep the enemy on the ground
+        enemy.transform.position = position;
+        
+        enemy.Move(velocity);
     }
 
     public override void DoAnimationTriggerEventLogic(Enemy.AnimationTriggerType triggerType)

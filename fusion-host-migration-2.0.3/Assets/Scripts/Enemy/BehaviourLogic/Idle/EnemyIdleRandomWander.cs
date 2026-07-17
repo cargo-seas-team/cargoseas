@@ -5,7 +5,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Idle-RandomWander", menuName = "EnemyLogic/IdleLogic/RandomWander")]
 public class EnemyIdleRandomWander : EnemyIdleSOBase
 {
-    public float wanderRadius = 5f;
+    public float wanderRadius = 40f;
     public float wanderInterval = 3f;
 
     private Vector3 randomTargetPosition;
@@ -26,6 +26,11 @@ public class EnemyIdleRandomWander : EnemyIdleSOBase
     public override void DoFrameUpdateLogic()
     {
         base.DoFrameUpdateLogic();
+    }
+
+    public override void DoPhysicsUpdateLogic()
+    {
+        base.DoPhysicsUpdateLogic();
 
         wanderTimer += Time.deltaTime;
         if (wanderTimer >= wanderInterval)
@@ -38,7 +43,11 @@ public class EnemyIdleRandomWander : EnemyIdleSOBase
         Vector3 velocity = moveDirection * enemy.speed * Time.deltaTime;
         enemy.Move(velocity);
 
-        enemy.transform.rotation = Quaternion.Euler(0, 0, 0); // Keep the enemy upright
+        if (velocity != Vector3.zero)
+        {
+            enemy.transform.rotation = Quaternion.LookRotation(velocity);
+        }
+
         Vector3 position = enemy.transform.position;
         position.y = 0; // Keep the enemy on the ground
         enemy.transform.position = position;
@@ -47,11 +56,6 @@ public class EnemyIdleRandomWander : EnemyIdleSOBase
         {
             SetNewRandomTargetPosition();
         }
-    }
-
-    public override void DoPhysicsUpdateLogic()
-    {
-        base.DoPhysicsUpdateLogic();
     }
 
     private void SetNewRandomTargetPosition()
