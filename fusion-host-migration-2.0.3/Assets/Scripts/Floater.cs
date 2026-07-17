@@ -4,15 +4,24 @@ using UnityEngine;
 
 public class Floater : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
-    {
-        
-    }
+    public Rigidbody rb;
+    public float depthBeforeSubmerged = 1f;
+    public float displacementAmount = 3f;
+    public float waterDrag = 0.99f;
+    public float waterAngularDrag = 0.5f;
+    public int floaterCount = 1;
 
-    // Update is called once per frame
-    void Update()
+    private void FixedUpdate()
     {
-        
+        rb.AddForceAtPosition(Physics.gravity / floaterCount, transform.position, ForceMode.Acceleration);
+        float waveHeight = WaveManager.Instance.GetWaveHeight(transform.position.x);
+        if (transform.position.y < waveHeight)
+        {
+            float displacementMultiplier = Mathf.Clamp01(-(transform.position.y - waveHeight) / depthBeforeSubmerged) * displacementAmount;
+            Vector3 uplift = new Vector3(0f, Mathf.Abs(Physics.gravity.y) * displacementMultiplier, 0f);
+            rb.AddForceAtPosition(uplift, transform.position, ForceMode.Acceleration);
+            rb.AddForce(displacementMultiplier * Time.fixedDeltaTime * waterDrag * -rb.velocity, ForceMode.VelocityChange);
+            rb.AddTorque(displacementMultiplier * Time.fixedDeltaTime * waterAngularDrag * -rb.angularVelocity, ForceMode.VelocityChange);
+        }
     }
 }
