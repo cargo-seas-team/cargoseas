@@ -1,4 +1,5 @@
 using Fusion.Addons.Physics;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Windows;
@@ -13,11 +14,9 @@ namespace Fusion.Samples.HostMigration
     /// </summary>
     public class FPSPlayerController : NetworkBehaviour
     {
+
         [SerializeField] private PlayerStats stats;
         [SerializeField] private PlayerInventory inventory;
-
-        // Total points for this particular Player
-        [Networked] public float Points { get; set; }
 
         // Remote Client Token Hash
         [Networked] public int Token { get; set; }
@@ -27,6 +26,9 @@ namespace Fusion.Samples.HostMigration
         public float maxPitch = 75f, minPitch =-85f;
         private Angle maxPitchAngle, minPitchAngle;
         public Transform cameraRig;
+        public GameObject playerCamera;
+
+        private PlayerInput previousInput;
 
         [Networked]
         public Color PlayerColor { get; set; }
@@ -92,6 +94,8 @@ namespace Fusion.Samples.HostMigration
                 GameController.Instance.SetInputManager(inputManager);
             }
 
+            transform.position = PlayerSpawnPointManager.GetSpawnPoint().position;
+
             LockCursor(true);
         }
 
@@ -104,7 +108,9 @@ namespace Fusion.Samples.HostMigration
         {
             Vector3 direction = default;
 
-            if (Object.HasStateAuthority && GetInput(out PlayerInput input))
+            bool hasInput = GetInput(out PlayerInput input);
+
+            if (Object.HasStateAuthority && hasInput)
             {
                 //don't receive movement input if movement is locked
                 if (!movementLocked)
@@ -140,19 +146,41 @@ namespace Fusion.Samples.HostMigration
                     cameraRig.localRotation = Quaternion.Euler(cameraRig.localEulerAngles.x + (float)input.look.y, 0, 0);
                     _nrb.transform.Rotate(0, (float)input.look.x, 0);
                 }
+
+                previousInput = input;
+            }
+            else if(!hasInput)
+            {
+                previousInput = new PlayerInput();
             }
 
             if (_nrb && _nrb.Rigidbody.isKinematic == false)
             {
-                _nrb.Rigidbody.velocity = direction * stats.moveSpeed;
+                Vector3 playerMovementVelocity = direction * stats.moveSpeed;
+                _nrb.Rigidbody.velocity = new Vector3(playerMovementVelocity.x, _nrb.Rigidbody.velocity.y, playerMovementVelocity.z);
+                //TODO - change setting _nrb.Rigidbody.velocity directly to instead work based on physics forces OR only set directly if player is in a good "incline/decline threshold"
+                //TODO - project movement on the plane directly below the player
             }
 
 
         }
 
+        public PlayerInput GetPreviousInput()
+        {
+            return previousInput;
+        }
+
+        /// <summary>
+        /// returns a <Transform, GameObject> tuple of the player's camera's transform parent and the player's camera's GameObject
+        /// </summary>
+        /// <returns></returns>
+        public Tuple<Transform, GameObject> GetCamera()
+        {
+            return new Tuple<Transform, GameObject>(cameraRig, playerCamera);
+        }
+
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
-        public void RPC_RequestInteract(NetworkObject interactableObject,
-                                PlayerInventory.PlayerHand hand)
+        public void RPC_RequestInteract(NetworkObject interactableObject, PlayerInventory.PlayerHand hand)
         {
             var interactable = interactableObject.GetComponent<PlayerInteractionObject>();
 

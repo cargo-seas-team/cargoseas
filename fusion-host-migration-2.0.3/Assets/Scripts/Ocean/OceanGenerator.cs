@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class OceanGenerator : MonoBehaviour
 {
-    public const int CHUNK_SIZE = 25; // Number of tiles per chunk (e.g., 5x5 grid of tiles)
+    public const int CHUNK_SIZE = 9; // Number of tiles per chunk (e.g., 5x5 grid of tiles)
     public const int TILE_SIZE = 10; // Size of each tile in world units (e.g., 10 units per tile)
     public const int CHUNK_WORLD_SIZE = CHUNK_SIZE * TILE_SIZE; // Total size of a chunk in world units (e.g., 90 units for a 3x3 grid of 10-unit tiles)
 
@@ -25,12 +25,12 @@ public class OceanGenerator : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        ChunkCoord boatChunk = WorldToChunkCoord(playerBoat.position);
-        if (!boatChunk.Equals(lastBoatChunkCoord))
-        {
-            lastBoatChunkCoord = boatChunk;
-            RefreshChunks(boatChunk);
-        }
+        //ChunkCoord boatChunk = WorldToChunkCoord(playerBoat.position);
+        //if (!boatChunk.Equals(lastBoatChunkCoord))
+        //{
+        //    lastBoatChunkCoord = boatChunk;
+        //    RefreshChunks(boatChunk);
+        //}
     }
 
     public void RefreshChunks(ChunkCoord centerChunk)

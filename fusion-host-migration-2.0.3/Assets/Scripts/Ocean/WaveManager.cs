@@ -124,7 +124,7 @@ public class WaveManager : MonoBehaviour
         float tertiaryDot = x * tertiaryCos + z * tertiarySin;
         float tertiaryWave = tertiaryAmplitude * Mathf.Sin((tertiaryDot / tertiaryWavelength) + (timeElapsed * tertiarySpeed));
 
-        print($"WaveManager.GetWaveHeight: primaryWave={primaryWave}, secondaryWave={secondaryWave}, tertiaryWave={tertiaryWave}, rogueWaveBoost={rogueWaveBoost}");
+        //print($"WaveManager.GetWaveHeight: primaryWave={primaryWave}, secondaryWave={secondaryWave}, tertiaryWave={tertiaryWave}, rogueWaveBoost={rogueWaveBoost}");
         return primaryWave + secondaryWave + tertiaryWave;
     }
 

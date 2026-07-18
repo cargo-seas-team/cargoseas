@@ -53,6 +53,7 @@ public class Interactable : PlayerInteractionObject
         {
             if (input.holsterLeft || input.holsterRight)
             {
+                //TODO - wrap this in RPC
                 onEndInteract.Invoke(PlayerInventory.PlayerHand.Left, null, currentPlayer);
             }
         }

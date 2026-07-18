@@ -9,6 +9,6 @@ EditorBuildSettings:
     path: Assets/HostMigration_Sample/Scenes/Game.unity
     guid: b82729c6d08f6fe4485401785d757748
   - enabled: 1
-    path: Assets/HostMigration_Sample/Scenes/playground.unity
+    path: Assets/Scenes/playground.unity
     guid: a0dee366cb77dfa45ac3e6f0c25e5e32
   m_configObjects: {}

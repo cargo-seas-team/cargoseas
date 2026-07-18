@@ -8,10 +8,16 @@ public class BoatControl : MonoBehaviour
     public float thrustForce = 10f;
     public float turnTorque = 5f;
 
+    public InputReader boatInput;
+
     void FixedUpdate()
     {
-        float moveInput = Input.GetAxis("Vertical");
-        float turnInput = Input.GetAxis("Horizontal");
+        PlayerInput input = boatInput.GetInput();
+        float moveInput = input.movement.x;
+        float turnInput = input.movement.y;
+
+        Debug.Log(moveInput);
+        Debug.Log(turnInput);
 
         Vector3 thrust = transform.forward * moveInput * thrustForce;
         rb.AddForce(thrust, ForceMode.Force);
