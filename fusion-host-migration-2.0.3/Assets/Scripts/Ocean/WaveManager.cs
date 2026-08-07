@@ -1,8 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
+using Fusion;
 using UnityEngine;
 
-public class WaveManager : MonoBehaviour
+public class WaveManager : NetworkBehaviour
 {
     public static WaveManager Instance;
 
@@ -40,7 +41,7 @@ public class WaveManager : MonoBehaviour
     private float rogueWaveBoost = 0f;
     private Coroutine rogueWaveCoroutine;
 
-    private float timeElapsed = 0f;
+    [Networked] private float networkedTime { get; set; }
     private float primaryCos, primarySin;
     private float secondaryCos, secondarySin;
     private float tertiaryCos, tertiarySin;
@@ -52,7 +53,7 @@ public class WaveManager : MonoBehaviour
     [Range(0f, 5f)]
     public float transitionSpeed = 1.0f;
 
-    void Awake()
+    public override void Spawned()
     {
         if (Instance == null)
         {
@@ -64,10 +65,14 @@ public class WaveManager : MonoBehaviour
         }
     }
 
-    void Update()
+    public override void FixedUpdateNetwork()
     {
-        timeElapsed += Time.deltaTime;
+        if (HasStateAuthority)
+        {
+            networkedTime += Runner.DeltaTime;
+        }
 
+        if (WeatherManager.Instance == null) return;
         float targetAmplitude = Mathf.Lerp(calmAmplitude, stormAmplitude, WeatherManager.Instance.intensity);
         primaryAmplitude = Mathf.Lerp(primaryAmplitude, targetAmplitude, Time.deltaTime * transitionSpeed);
 
@@ -85,7 +90,7 @@ public class WaveManager : MonoBehaviour
         tertiaryCos = Mathf.Cos(tRad); 
         tertiarySin = Mathf.Sin(tRad);
 
-        Shader.SetGlobalFloat("_WaveTime", timeElapsed);
+        Shader.SetGlobalFloat("_WaveTime", networkedTime);
         Shader.SetGlobalFloat("_PrimaryAmp", primaryAmplitude);
         Shader.SetGlobalFloat("_PrimaryWavelength", primaryWavelength);
         Shader.SetGlobalFloat("_PrimarySpeed", primarySpeed);
@@ -116,13 +121,13 @@ public class WaveManager : MonoBehaviour
     public float GetWaveHeight(float x, float z)
     {
         float primaryDot = x * primaryCos + z * primarySin;
-        float primaryWave = (primaryAmplitude + rogueWaveBoost) * Mathf.Sin((primaryDot / primaryWavelength) + (timeElapsed * primarySpeed));
+        float primaryWave = (primaryAmplitude + rogueWaveBoost) * Mathf.Sin((primaryDot / primaryWavelength) + (networkedTime * primarySpeed));
 
         float secondaryDot = x * secondaryCos + z * secondarySin;
-        float secondaryWave = secondaryAmplitude * Mathf.Sin((secondaryDot / secondaryWavelength) + (timeElapsed * secondarySpeed));
+        float secondaryWave = secondaryAmplitude * Mathf.Sin((secondaryDot / secondaryWavelength) + (networkedTime * secondarySpeed));
 
         float tertiaryDot = x * tertiaryCos + z * tertiarySin;
-        float tertiaryWave = tertiaryAmplitude * Mathf.Sin((tertiaryDot / tertiaryWavelength) + (timeElapsed * tertiarySpeed));
+        float tertiaryWave = tertiaryAmplitude * Mathf.Sin((tertiaryDot / tertiaryWavelength) + (networkedTime * tertiarySpeed));
 
         //print($"WaveManager.GetWaveHeight: primaryWave={primaryWave}, secondaryWave={secondaryWave}, tertiaryWave={tertiaryWave}, rogueWaveBoost={rogueWaveBoost}");
         return primaryWave + secondaryWave + tertiaryWave;

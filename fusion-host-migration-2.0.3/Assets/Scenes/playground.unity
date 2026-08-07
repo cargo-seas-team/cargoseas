@@ -2366,6 +2366,7 @@ GameObject:
   - component: {fileID: 995468211}
   - component: {fileID: 995468210}
   - component: {fileID: 995468209}
+  - component: {fileID: 995468216}
   m_Layer: 0
   m_Name: Ocean
   m_TagString: Untagged
@@ -2429,7 +2430,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af652709d7fa0c641af5f652ee3ca9b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  intensity: 0
+  _currentWeatherState: 0
+  _intensity: 0
   directionalLight: {fileID: 1391337177}
   playerBoat: {fileID: 1995287824}
   lightningRadius: 80
@@ -2475,7 +2477,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f05bbae88b4bbb14c9b3039a00c992cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerBoat: {fileID: 1995287824}
   waterTilePrefab: {fileID: 7054147220117175046, guid: a0b1a3d4b83905148a0089a2b3d41672, type: 3}
 --- !u!4 &995468215
 Transform:
@@ -2492,6 +2493,25 @@ Transform:
   m_Father: {fileID: 2023064613}
   m_RootOrder: 3
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &995468216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 995468208}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1552182283, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SortKey: 232364497
+  ObjectInterest: 1
+  Flags: 262145
+  NestedObjects: []
+  NetworkedBehaviours:
+  - {fileID: 995468213}
+  - {fileID: 995468212}
 --- !u!1 &1022565008
 GameObject:
   m_ObjectHideFlags: 0
@@ -8663,6 +8683,7 @@ GameObject:
   - component: {fileID: 1346225924}
   - component: {fileID: 1346225923}
   - component: {fileID: 1346225925}
+  - component: {fileID: 1346225926}
   m_Layer: 0
   m_Name: EventManager
   m_TagString: Untagged
@@ -8717,6 +8738,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   spawnPoints: []
+--- !u!114 &1346225926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1346225922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1552182283, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  SortKey: 1027401620
+  ObjectInterest: 1
+  Flags: 262145
+  NestedObjects: []
+  NetworkedBehaviours:
+  - {fileID: 1346225923}
 --- !u!1 &1346363834
 GameObject:
   m_ObjectHideFlags: 0

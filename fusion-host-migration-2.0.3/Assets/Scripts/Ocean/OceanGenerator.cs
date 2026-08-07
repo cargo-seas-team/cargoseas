@@ -8,7 +8,6 @@ public class OceanGenerator : MonoBehaviour
     public const int TILE_SIZE = 10; // Size of each tile in world units (e.g., 10 units per tile)
     public const int CHUNK_WORLD_SIZE = CHUNK_SIZE * TILE_SIZE; // Total size of a chunk in world units (e.g., 90 units for a 3x3 grid of 10-unit tiles)
 
-    [SerializeField]
     private Transform playerBoat; // Reference to the player's boat transform
     private Dictionary<ChunkCoord, ChunkData> activeChunks; // Active chunks currently in the scene
     private ChunkCoord lastBoatChunkCoord; // The chunk coordinate where the boat was last located
@@ -25,12 +24,23 @@ public class OceanGenerator : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        //ChunkCoord boatChunk = WorldToChunkCoord(playerBoat.position);
-        //if (!boatChunk.Equals(lastBoatChunkCoord))
-        //{
-        //    lastBoatChunkCoord = boatChunk;
-        //    RefreshChunks(boatChunk);
-        //}
+        if (playerBoat == null)
+        {
+            var boat = GameObject.FindGameObjectWithTag("Player");
+            if (boat == null)
+            {
+                Debug.LogWarning("Player boat not found in the scene. Please ensure it has the 'Player' tag.");
+                return;
+            }
+            playerBoat = boat.transform;
+        }
+
+        ChunkCoord boatChunk = WorldToChunkCoord(playerBoat.position);
+        if (!boatChunk.Equals(lastBoatChunkCoord))
+        {
+           lastBoatChunkCoord = boatChunk;
+           RefreshChunks(boatChunk);
+        }
     }
 
     public void RefreshChunks(ChunkCoord centerChunk)

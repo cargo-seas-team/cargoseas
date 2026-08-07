@@ -1,8 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Fusion;
 
-public class OceanEventManager : MonoBehaviour
+public class OceanEventManager : NetworkBehaviour
 {
     public static OceanEventManager Instance;
 
@@ -19,7 +20,7 @@ public class OceanEventManager : MonoBehaviour
     private bool voyageActive = false;
     private Coroutine eventLoop;
 
-    void Awake()
+    public override void Spawned()
     {
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
@@ -31,6 +32,7 @@ public class OceanEventManager : MonoBehaviour
     /// <param name="danger"> The danger level of the voyage, between 0 and 1. Higher = more events. </param>
     public void BeginVoyage(float danger)
     {
+        if(!HasStateAuthority) return;
         dangerLevel = danger;
         voyageActive = true;
         if (eventLoop != null) StopCoroutine(eventLoop);
@@ -42,6 +44,7 @@ public class OceanEventManager : MonoBehaviour
     /// </summary>
     public void EndVoyage()
     {
+        if(!HasStateAuthority) return;
         voyageActive = false;
         if (eventLoop != null) StopCoroutine(eventLoop);
     }

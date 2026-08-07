@@ -1,16 +1,19 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Fusion;
 
-public class TornadoController : MonoBehaviour
+public class TornadoController : NetworkBehaviour
 {
     public static TornadoController Instance;
 
     [Header("Movement")]
     [SerializeField] private float driftSpeed = 3f;
     [SerializeField] private float directionChangeInterval = 7f;
-    private Vector3 driftDirection;
-    private float directionTimer;
+
+    [Networked] private Vector3 networkedPosition { get; set; }
+    [Networked] private Vector3 driftDirection { get; set; }
+    [Networked] private float directionTimer { get; set; }
 
     [Header("Vortex Force")]
     public float outerRadius = 60f;  // full influence zone
@@ -32,39 +35,50 @@ public class TornadoController : MonoBehaviour
     [SerializeField] private float maxDebrisEmission  = 60f;
     [SerializeField] private float maxSplashEmission  = 200f;
 
-    void Awake()
+    public override void Spawned()
     {
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
 
         // Cache the emission modules once — avoids repeated struct copies per frame
-        if (funnelParticles != null) funnelEmission = funnelParticles.emission;
-        if (debrisParticles != null) debrisEmission = debrisParticles.emission;
-        if (splashParticles != null) splashEmission = splashParticles.emission;
+        if (funnelParticles != null) {
+            funnelEmission = funnelParticles.emission;
+            funnelParticles.Play();
+        }
+        if (debrisParticles != null) {
+            debrisEmission = debrisParticles.emission;
+            debrisParticles.Play();
+        }
+        if (splashParticles != null) {
+            splashEmission = splashParticles.emission;
+            splashParticles.Play();
+        }
+
+        if (HasStateAuthority)
+        {
+            PickNewDriftDirection();
+            networkedPosition = transform.position;
+        }
     }
 
-    void Start() {
-        PickNewDriftDirection();
-
-        // All three systems play for as long as the tornado is alive.
-        // Emission rates are driven in Update, so they ramp up with intensity.
-        if (funnelParticles != null) funnelParticles.Play();
-        if (debrisParticles != null) debrisParticles.Play();
-        if (splashParticles != null) splashParticles.Play();
-    }
-
-    void Update()
+    public override void FixedUpdateNetwork()
     {
-        UpdateDrift();
+        if (HasStateAuthority)
+        {
+            // Move the tornado in its current drift direction
+            directionTimer -= Runner.DeltaTime;
+            if (directionTimer <= 0f) PickNewDriftDirection();
+            networkedPosition += driftDirection * driftSpeed * Runner.DeltaTime;
+        }
         UpdateParticles();
         UpdateSplashPosition();
     }
 
-    private void UpdateDrift()
+    public override void Render()
     {
-        directionTimer -= Time.deltaTime;
-        if (directionTimer <= 0f) PickNewDriftDirection();
-        transform.position += driftDirection * driftSpeed * Time.deltaTime;
+        transform.position = networkedPosition;
+        UpdateParticles();
+        UpdateSplashPosition();
     }
 
     private void PickNewDriftDirection()

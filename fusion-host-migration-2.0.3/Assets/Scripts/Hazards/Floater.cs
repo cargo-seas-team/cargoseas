@@ -4,15 +4,22 @@ using UnityEngine;
 
 public class Floater : MonoBehaviour
 {
-    public Rigidbody rb;
+    [SerializeField] private Rigidbody rb;
     public float depthBeforeSubmerged = 1f;
     public float displacementAmount = 3f;
     public float waterDrag = 0.99f;
     public float waterAngularDrag = 0.5f;
     public int floaterCount = 1;
 
+    private void Awake()
+    {
+        if (rb == null) rb = GetComponent<Rigidbody>();
+    }
+
     private void FixedUpdate()
     {
+        if (WaveManager.Instance == null) return;
+
         rb.AddForceAtPosition(Physics.gravity / floaterCount, transform.position, ForceMode.Acceleration);
         float waveHeight = WaveManager.Instance.GetWaveHeight(transform.position.x, transform.position.z);
         if (transform.position.y < waveHeight)

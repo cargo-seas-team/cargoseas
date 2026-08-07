@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Fusion;
 using UnityEngine;
 
 public enum WeatherState {
@@ -10,12 +11,11 @@ public enum WeatherState {
     Tornado
 }
 
-public class WeatherManager : MonoBehaviour
+public class WeatherManager : NetworkBehaviour
 {
     public static WeatherManager Instance;
-    public WeatherState currentWeatherState {get; private set;} = WeatherState.Calm;
-    [Range(0f, 1f)]
-    public float intensity; // 0-1, where 0 is no weather and 1 is max intensity
+    [Networked] public WeatherState currentWeatherState {get; private set;} = WeatherState.Calm;
+    [Networked] public float intensity {get; private set;} // 0-1, where 0 is no weather and 1 is max intensity
 
     private Coroutine weatherTransitionCoroutine;
     private Coroutine lightTransitionCoroutine;
@@ -34,7 +34,7 @@ public class WeatherManager : MonoBehaviour
     [SerializeField] private GameObject tornadoPrefab;
     private TornadoController activeTornado;
 
-    void Awake()
+    public override void Spawned()
     {
         if (Instance == null)
         {
@@ -46,8 +46,10 @@ public class WeatherManager : MonoBehaviour
         }
     }
 
-    void Update()
+    public override void FixedUpdateNetwork()
     {
+        if (!HasStateAuthority) return;
+
         // Quick test: Press keys to change weather
         if (Input.GetKeyDown(KeyCode.R))
         {
@@ -90,6 +92,8 @@ public class WeatherManager : MonoBehaviour
     /// <param name="newState">The target weather state.</param>
     /// <param name="duration">The duration over which to transition.</param>
     public void TransitionToWeather(WeatherState newState, float duration = 5f) {
+        if (!HasStateAuthority) return;
+
         // Despawn the tornado whenever we leave the Tornado state
         if (currentWeatherState == WeatherState.Tornado && newState != WeatherState.Tornado)
             DespawnTornado();
@@ -148,7 +152,7 @@ public class WeatherManager : MonoBehaviour
 
         Vector2 offset = UnityEngine.Random.insideUnitCircle.normalized * 100f;
         Vector3 spawnPos = playerBoat.position + new Vector3(offset.x, 0f, offset.y);
-        GameObject tornadoObj = Instantiate(tornadoPrefab, spawnPos, Quaternion.identity);
+        var tornadoObj = Runner.Spawn(tornadoPrefab, spawnPos, Quaternion.identity);
         activeTornado = tornadoObj.GetComponent<TornadoController>();
     }
 
@@ -159,7 +163,7 @@ public class WeatherManager : MonoBehaviour
     {
         if (activeTornado != null)
         {
-            Destroy(activeTornado.gameObject);
+            Runner.Despawn(activeTornado.GetComponent<NetworkObject>());
             activeTornado = null;
         }
     }
