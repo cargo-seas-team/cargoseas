@@ -134,7 +134,7 @@ GameObject:
   - component: {fileID: 17320931}
   - component: {fileID: 17320933}
   - component: {fileID: 17320932}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cylinder (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -223,7 +223,7 @@ GameObject:
   - component: {fileID: 48020413}
   - component: {fileID: 48020411}
   - component: {fileID: 48020416}
-  m_Layer: 3
+  m_Layer: 6
   m_Name: BoatControls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -884,7 +884,7 @@ GameObject:
   - component: {fileID: 375623949}
   - component: {fileID: 375623952}
   - component: {fileID: 375623951}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Sphere
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1063,7 +1063,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 407086907}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: CameraPosition
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
@@ -1432,7 +1432,7 @@ GameObject:
   - component: {fileID: 496341213}
   - component: {fileID: 496341215}
   - component: {fileID: 496341214}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Sphere
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1514,7 +1514,7 @@ GameObject:
   m_Component:
   - component: {fileID: 543570601}
   - component: {fileID: 543570602}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Floater (4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1564,7 +1564,7 @@ GameObject:
   m_Component:
   - component: {fileID: 618808213}
   - component: {fileID: 618808214}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Floater (5)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1993,7 +1993,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6078320574270603510, guid: 16ffdb099c70c8f49bfa8a023721eee5, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -12.42
+      value: -10.64
       objectReference: {fileID: 0}
     - target: {fileID: 6078320574270603510, guid: 16ffdb099c70c8f49bfa8a023721eee5, type: 3}
       propertyPath: m_LocalRotation.w
@@ -7834,7 +7834,7 @@ GameObject:
   - component: {fileID: 1095286570}
   - component: {fileID: 1095286572}
   - component: {fileID: 1095286571}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cylinder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8245,7 +8245,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1168777892}
   - component: {fileID: 1168777893}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Floater (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8448,7 +8448,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1297738439}
   - component: {fileID: 1297738440}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Floater (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8534,7 +8534,7 @@ GameObject:
   - component: {fileID: 1332186372}
   - component: {fileID: 1332186371}
   - component: {fileID: 1332186374}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: BoatView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9102,6 +9102,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: ship_v001
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 5576b09adc4357a48a812835bb3f8f45, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8164078558771037576, guid: 5576b09adc4357a48a812835bb3f8f45, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5576b09adc4357a48a812835bb3f8f45, type: 3}
 --- !u!4 &1412044126 stripped
@@ -9202,7 +9210,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1559964352}
   - component: {fileID: 1559964353}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Floater
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9515,7 +9523,7 @@ GameObject:
   - component: {fileID: 1776013143}
   - component: {fileID: 1776013145}
   - component: {fileID: 1776013144}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cylinder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9598,7 +9606,7 @@ GameObject:
   - component: {fileID: 1798193358}
   - component: {fileID: 1798193360}
   - component: {fileID: 1798193359}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Sphere (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9762,7 +9770,7 @@ GameObject:
   - component: {fileID: 1886048905}
   - component: {fileID: 1886048907}
   - component: {fileID: 1886048906}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Sphere
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9934,7 +9942,7 @@ GameObject:
   - component: {fileID: 1995287825}
   - component: {fileID: 1995287827}
   - component: {fileID: 1995287826}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Boat
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -10024,8 +10032,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Size: {x: 21, y: 14.084536, z: 106}
-  m_Center: {x: -0, y: 9.457732, z: 0}
+  m_Size: {x: 21, y: 12.206697, z: 106}
+  m_Center: {x: 0, y: 8.518843, z: 0}
 --- !u!23 &1995287829
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -10086,7 +10094,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2022053905}
   - component: {fileID: 2022053906}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: SpawnPoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10204,7 +10212,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2073163972}
   - component: {fileID: 2073163973}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Floater (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}

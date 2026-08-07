@@ -30,6 +30,12 @@ namespace Fusion.Samples.HostMigration
 
         private PlayerInput previousInput;
 
+        public float groundedCheckDist;
+        public LayerMask groundLayers;
+
+        private Vector3 targetDirection;
+        private Vector3 projectedDirection;
+
         [Networked]
         public Color PlayerColor { get; set; }
 
@@ -156,8 +162,26 @@ namespace Fusion.Samples.HostMigration
 
             if (_nrb && _nrb.Rigidbody.isKinematic == false)
             {
-                Vector3 playerMovementVelocity = direction * stats.moveSpeed;
-                _nrb.Rigidbody.velocity = new Vector3(playerMovementVelocity.x, _nrb.Rigidbody.velocity.y, playerMovementVelocity.z);
+                //check for ground plane below
+                //TODO - can use this for swimming/triggering drowning state as well
+                targetDirection = direction;
+                Vector3 groundVelocity = Vector3.zero;
+
+                if (Physics.SphereCast(transform.position, .2f, Vector3.down, out var hitInfo, groundedCheckDist, groundLayers))
+                {
+                    Debug.Log("Projecting along " + hitInfo.normal);
+                    direction = Vector3.ProjectOnPlane(direction, hitInfo.normal);
+                    groundVelocity = hitInfo.rigidbody.velocity;
+                }
+                projectedDirection = direction;
+                Vector3 relativeVelocity = _nrb.Rigidbody.velocity - groundVelocity;
+
+                Vector3 desiredRelativeVelocity = direction * stats.moveSpeed;
+
+                Vector3 delta = desiredRelativeVelocity - relativeVelocity;
+
+                _nrb.Rigidbody.AddForce(delta, ForceMode.VelocityChange);
+                //_nrb.Rigidbody.velocity = new Vector3(playerMovementVelocity.x, _nrb.Rigidbody.velocity.y + playerMovementVelocity.y, playerMovementVelocity.z);
                 //TODO - change setting _nrb.Rigidbody.velocity directly to instead work based on physics forces OR only set directly if player is in a good "incline/decline threshold"
                 //TODO - project movement on the plane directly below the player
             }
@@ -190,6 +214,20 @@ namespace Fusion.Samples.HostMigration
             var inventory = GetComponent<PlayerInventory>();
 
             interactable.Interact(hand, inventory, this);
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            var groundedCheckPos = new Vector3(transform.position.x, transform.position.y - groundedCheckDist, transform.position.z);
+            Gizmos.color = Color.magenta;
+            Gizmos.DrawWireSphere(transform.position, .2f);
+            Gizmos.DrawLine(transform.position, groundedCheckPos);
+            Gizmos.DrawSphere(groundedCheckPos, .05f);
+
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawLine(transform.position, transform.position + targetDirection);
+            Gizmos.color = Color.green;
+            Gizmos.DrawLine(transform.position, transform.position + projectedDirection);
         }
     }
 }

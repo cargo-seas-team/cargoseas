@@ -1048,6 +1048,10 @@ MonoBehaviour:
   minPitch: -85
   cameraRig: {fileID: 5313042046159872269}
   playerCamera: {fileID: 4558377726674816817}
+  groundedCheckDist: 1
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 64
   _PlayerColor: {r: 0, g: 0.17201233, b: 1, a: 0}
   _interacting:
     _value: 0
@@ -1364,7 +1368,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   default_hp: 100
   hp: 0
-  default_moveSpeed: 6
+  default_moveSpeed: 10
   moveSpeed: 0
   default_grabRange: 5
   grabRange: 0

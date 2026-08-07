@@ -16,9 +16,6 @@ public class BoatControl : MonoBehaviour
         float moveInput = input.movement.x;
         float turnInput = input.movement.y;
 
-        Debug.Log(moveInput);
-        Debug.Log(turnInput);
-
         Vector3 thrust = transform.forward * moveInput * thrustForce;
         rb.AddForce(thrust, ForceMode.Force);
 
