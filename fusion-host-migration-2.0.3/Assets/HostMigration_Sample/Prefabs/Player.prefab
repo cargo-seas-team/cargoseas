@@ -1364,7 +1364,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   default_hp: 100
   hp: 0
-  default_moveSpeed: 6
+  default_moveSpeed: 14.2
   moveSpeed: 0
   default_grabRange: 5
   grabRange: 0
