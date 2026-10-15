@@ -16,6 +16,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float sprintSpeed = 7.5f;
     [SerializeField] private float jumpHeight = 1.2f;
     [SerializeField] private float gravity = -20f;
+    public bool movementLocked { get; set; } // When true, WASD and jump are ignored (e.g. while steering the boat). Mouse look still works.
 
     [Header("Look")]
     [SerializeField] private float mouseSensitivity = 2f;
@@ -59,7 +60,7 @@ public class PlayerController : MonoBehaviour
 
     private void HandleMove()
     {
-        Vector3 input = new Vector3(Input.GetAxisRaw("Horizontal"), 0f, Input.GetAxisRaw("Vertical"));
+        Vector3 input = movementLocked ? Vector3.zero : new Vector3(Input.GetAxisRaw("Horizontal"), 0f, Input.GetAxisRaw("Vertical"));
         input = Vector3.ClampMagnitude(input, 1f);
 
         float speed = Input.GetKey(KeyCode.LeftShift) ? sprintSpeed : walkSpeed;

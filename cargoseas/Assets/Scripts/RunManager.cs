@@ -46,7 +46,6 @@ public class RunManager : MonoBehaviour
         if (state != RunState.AtIsland || hasContract) return false;
         hasContract = true;
         Debug.Log("Contract accepted.");
-        SetState(RunState.Sailing);
         return true;
     }
 
@@ -56,5 +55,14 @@ public class RunManager : MonoBehaviour
         Debug.Log($"RunState: {state} -> {newState}");
         state = newState;
         OnStateChanged?.Invoke(newState);
+    }
+
+    /// <summary>
+    /// Called when the player takes the helm. Only starts a voyage if a contract is active.
+    /// </summary>
+    public void StartVoyage()
+    {
+        if (state == RunState.AtIsland && hasContract)
+            SetState(RunState.Sailing);
     }
 }
