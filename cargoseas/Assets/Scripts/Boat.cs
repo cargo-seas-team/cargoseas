@@ -102,6 +102,7 @@ public class Boat : MonoBehaviour
     private void CarryRiders(Vector3 oldPos, Quaternion oldRot, float yaw)
     {
         if (riders.Count == 0) return;
+        if (transform.position == oldPos && yaw == 0f) return; // boat didn't move, nothing to carry
 
         riderBuffer.Clear();
         riderBuffer.AddRange(riders); // copy: trigger callbacks may change the set while we move

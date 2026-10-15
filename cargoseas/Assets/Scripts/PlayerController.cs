@@ -16,14 +16,17 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float sprintSpeed = 7.5f;
     [SerializeField] private float jumpHeight = 1.2f;
     [SerializeField] private float gravity = -20f;
-    public bool movementLocked { get; set; } // When true, WASD and jump are ignored (e.g. while steering the boat). Mouse look still works.
 
     [Header("Look")]
     [SerializeField] private float mouseSensitivity = 2f;
     [SerializeField] private float maxPitch = 85f;
 
+    /// <summary>When true, WASD and jump are ignored (e.g. while steering the boat). Mouse look still works.</summary>
+    public bool movementLocked { get; set; }
+
     private CharacterController controller;
     private float verticalVelocity;
+    private bool grounded;
     private float pitch;
 
     private void Awake()
@@ -60,23 +63,27 @@ public class PlayerController : MonoBehaviour
 
     private void HandleMove()
     {
-        Vector3 input = movementLocked ? Vector3.zero : new Vector3(Input.GetAxisRaw("Horizontal"), 0f, Input.GetAxisRaw("Vertical"));
+        Vector3 input = movementLocked
+            ? Vector3.zero
+            : new Vector3(Input.GetAxisRaw("Horizontal"), 0f, Input.GetAxisRaw("Vertical"));
         input = Vector3.ClampMagnitude(input, 1f);
 
         float speed = Input.GetKey(KeyCode.LeftShift) ? sprintSpeed : walkSpeed;
         Vector3 move = transform.TransformDirection(input) * speed;
 
-        bool grounded = controller.isGrounded;
+        // Use the grounded result from OUR last Move, not controller.isGrounded:
+        // a moving platform (the boat) also calls Move on us and would overwrite it.
         if (grounded && verticalVelocity < 0f)
             verticalVelocity = -2f; // keeps the controller snapped to the ground
 
-        if (grounded && Input.GetButtonDown("Jump"))
+        if (grounded && !movementLocked && Input.GetButtonDown("Jump"))
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
 
         verticalVelocity += gravity * Time.deltaTime;
         move.y = verticalVelocity;
 
-        controller.Move(move * Time.deltaTime);
+        CollisionFlags flags = controller.Move(move * Time.deltaTime);
+        grounded = (flags & CollisionFlags.Below) != 0;
     }
 
     private void HandleCursor()
