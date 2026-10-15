@@ -29,7 +29,7 @@ public class BoatHelm : MonoBehaviour, IInteractable
         get
         {
             if (IsOccupied) return null;
-            if (RunManager.I != null && !RunManager.I.hasContract) return "Accept a contract first";
+            if (RunManager.I != null && !RunManager.I.HasContract) return "Accept a contract first";
             return "Take the helm";
         }
     }
@@ -37,18 +37,18 @@ public class BoatHelm : MonoBehaviour, IInteractable
     public void Interact(PlayerInteractor interactor)
     {
         if (IsOccupied || Time.frameCount == releasedFrame) return;
-        if (RunManager.I != null && !RunManager.I.hasContract) return;
+        if (RunManager.I != null && !RunManager.I.HasContract) return;
 
         PlayerController pc = interactor.GetComponent<PlayerController>();
         if (pc == null) return;
 
         driver = pc;
         driverInteractor = interactor;
-        driver.movementLocked = true;
+        driver.MovementLocked = true;
         driverInteractor.enabled = false; // the helm handles E while driving
         enteredFrame = Time.frameCount;
 
-        if (seatPoint != null) MovePlayerToSeat(pc);
+        if (seatPoint != null) pc.Teleport(seatPoint.position, seatPoint.rotation);
 
         RunManager.I?.StartVoyage();
     }
@@ -64,25 +64,20 @@ public class BoatHelm : MonoBehaviour, IInteractable
             Release();
     }
 
+    /// <summary>Kick the driver off the helm (e.g. when the run resets).</summary>
+    public void ForceRelease()
+    {
+        if (IsOccupied) Release();
+    }
+
     private void Release()
     {
         boat.SetInput(0f, 0f); // boat coasts to a stop
-        driver.movementLocked = false;
+        driver.MovementLocked = false;
         driverInteractor.enabled = true;
         driver = null;
         driverInteractor = null;
         releasedFrame = Time.frameCount;
-    }
-
-    private void MovePlayerToSeat(PlayerController pc)
-    {
-        // A CharacterController overrides transform changes unless it's disabled first.
-        var cc = pc.GetComponent<CharacterController>();
-        cc.enabled = false;
-        pc.transform.SetPositionAndRotation(
-            seatPoint.position,
-            Quaternion.Euler(0f, seatPoint.eulerAngles.y, 0f));
-        cc.enabled = true;
     }
 
     private void OnGUI()

@@ -22,7 +22,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float maxPitch = 85f;
 
     /// <summary>When true, WASD and jump are ignored (e.g. while steering the boat). Mouse look still works.</summary>
-    public bool movementLocked { get; set; }
+    public bool MovementLocked { get; set; }
+
+    /// <summary>True while stunned (e.g. struck by lightning).</summary>
+    public bool IsStunned => Time.time < stunnedUntil;
+
+    private float stunnedUntil;
 
     private CharacterController controller;
     private float verticalVelocity;
@@ -63,7 +68,8 @@ public class PlayerController : MonoBehaviour
 
     private void HandleMove()
     {
-        Vector3 input = movementLocked
+        bool locked = MovementLocked || IsStunned;
+        Vector3 input = locked
             ? Vector3.zero
             : new Vector3(Input.GetAxisRaw("Horizontal"), 0f, Input.GetAxisRaw("Vertical"));
         input = Vector3.ClampMagnitude(input, 1f);
@@ -76,7 +82,7 @@ public class PlayerController : MonoBehaviour
         if (grounded && verticalVelocity < 0f)
             verticalVelocity = -2f; // keeps the controller snapped to the ground
 
-        if (grounded && !movementLocked && Input.GetButtonDown("Jump"))
+        if (grounded && !locked && Input.GetButtonDown("Jump"))
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
 
         verticalVelocity += gravity * Time.deltaTime;
@@ -84,6 +90,22 @@ public class PlayerController : MonoBehaviour
 
         CollisionFlags flags = controller.Move(move * Time.deltaTime);
         grounded = (flags & CollisionFlags.Below) != 0;
+    }
+
+    /// <summary>Freeze movement (not look) for a few seconds.</summary>
+    public void Stun(float seconds)
+    {
+        stunnedUntil = Mathf.Max(stunnedUntil, Time.time + seconds);
+    }
+
+    /// <summary>Instantly move the player. Use this instead of setting transform.position directly.</summary>
+    public void Teleport(Vector3 position, Quaternion rotation)
+    {
+        controller.enabled = false; // CharacterController ignores transform changes while enabled
+        transform.SetPositionAndRotation(position, Quaternion.Euler(0f, rotation.eulerAngles.y, 0f));
+        controller.enabled = true;
+        verticalVelocity = 0f;
+        grounded = false;
     }
 
     private void HandleCursor()

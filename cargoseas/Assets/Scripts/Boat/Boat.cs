@@ -33,7 +33,7 @@ public class Boat : MonoBehaviour
     public float Speed { get; private set; }
 
     private float throttle; // -1..1
-    private float steer; // -1..1
+    private float steer;    // -1..1
     private readonly HashSet<CharacterController> riders = new HashSet<CharacterController>();
     private readonly List<CharacterController> riderBuffer = new List<CharacterController>();
 
@@ -49,6 +49,16 @@ public class Boat : MonoBehaviour
     {
         throttle = Mathf.Clamp(throttleInput, -1f, 1f);
         steer = Mathf.Clamp(steerInput, -1f, 1f);
+    }
+
+    /// <summary>Teleport the boat and stop it dead. Used when a run resets.</summary>
+    public void ResetTo(Vector3 position, Quaternion rotation)
+    {
+        Speed = 0f;
+        throttle = 0f;
+        steer = 0f;
+        transform.SetPositionAndRotation(position, rotation);
+        Physics.SyncTransforms();
     }
 
     private void Update()
@@ -93,7 +103,8 @@ public class Boat : MonoBehaviour
         foreach (RaycastHit hit in hits)
         {
             if (hit.collider.transform.IsChildOf(transform)) continue; // our own hull/helm
-            if (hit.collider is CharacterController) continue; // players don't stop the boat
+            if (hit.collider is CharacterController) continue;         // players don't stop the boat
+            if (hit.collider.GetComponentInParent<Hazard>() != null) continue; // sharks swim alongside, they don't block
             return true;
         }
         return false;

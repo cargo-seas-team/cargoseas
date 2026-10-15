@@ -11,8 +11,8 @@ public class ContractBoard : MonoBehaviour, IInteractable
         get
         {
             if (RunManager.I == null) return null;
-            if (RunManager.I.hasContract) return "Contract already accepted";
-            return RunManager.I.state == RunState.AtIsland ? "Accept contract" : null;
+            if (RunManager.I.HasContract) return "Contract already accepted";
+            return RunManager.I.State == RunState.AtIsland ? "Accept contract" : null;
         }
     }
 

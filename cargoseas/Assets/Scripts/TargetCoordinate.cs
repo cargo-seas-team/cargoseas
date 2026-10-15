@@ -25,7 +25,7 @@ public class TargetCoordinate : MonoBehaviour
     {
         var run = RunManager.I;
         if (run == null || boat == null) return;
-        if (run.state != RunState.Sailing || run.coordinateReached) return;
+        if (run.State != RunState.Sailing || run.CoordinateReached) return;
 
         float dist = Vector3.Distance(
             new Vector3(boat.position.x, 0f, boat.position.z),
