@@ -18,6 +18,10 @@ public class RunManager : MonoBehaviour
 
     public RunState state { get; private set; } = RunState.AtIsland;
     public bool hasContract { get; private set; }
+    /// <summary>
+    /// True once the boat has passed through the contract's target coordinate this voyage.
+    /// </summary>
+    public bool coordinateReached { get; private set; }
 
     public event Action<RunState> OnStateChanged;
 
@@ -64,5 +68,24 @@ public class RunManager : MonoBehaviour
     {
         if (state == RunState.AtIsland && hasContract)
             SetState(RunState.Sailing);
+    }
+
+    /// <summary>
+    /// Called by the TargetCoordinate trigger when the boat passes through it. Only fires once per voyage.
+    /// </summary>
+    public void ReachCoordinate()
+    {
+        if (state != RunState.Sailing || coordinateReached) return;
+        coordinateReached = true;
+        Debug.Log("Target coordinate reached. Head for the end island.");
+    }
+
+    /// <summary>
+    /// Called by a DockZone. Only counts if the coordinate was reached first.
+    /// </summary>
+    public void TryArrive()
+    {
+        if (state == RunState.Sailing && coordinateReached)
+            SetState(RunState.Arrived);
     }
 }

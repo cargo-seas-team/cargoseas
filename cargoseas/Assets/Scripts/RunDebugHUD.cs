@@ -10,7 +10,8 @@ public class RunDebugHUD : MonoBehaviour
     {
         if (RunManager.I == null) return;
         var style = new GUIStyle(GUI.skin.box) { fontSize = 16, alignment = TextAnchor.MiddleLeft };
-        GUI.Box(new Rect(10, 10, 260, 50),
-            $" State: {RunManager.I.state}\n Contract: {(RunManager.I.hasContract ? "yes" : "no")}", style);
+        GUI.Box(new Rect(10, 10, 260, 70),
+            $" State: {RunManager.I.state}\n Contract: {(RunManager.I.hasContract ? "yes" : "no")}" +
+            $"\n Coordinate: {(RunManager.I.coordinateReached ? "reached" : "not yet")}", style);
     }
 }
