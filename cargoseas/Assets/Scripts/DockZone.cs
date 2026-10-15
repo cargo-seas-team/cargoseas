@@ -1,16 +1,21 @@
 using UnityEngine;
 
 /// <summary>
-/// Trigger volume beside a dock. When the boat enters it after reaching the target
-/// coordinate, the run switches to Arrived.
+/// Trigger volume beside a dock. When the boat enters it, the run checks whether this is the
+/// active contract's destination (and the coordinate was reached). One per island.
 /// Put on an object with a trigger collider that the boat will drive into when docking.
 /// </summary>
 public class DockZone : MonoBehaviour
 {
+    [Tooltip("Where the player is put back if they fall in the water near this island.")]
+    [SerializeField] private Transform respawnPoint;
+
+    public Transform RespawnPoint => respawnPoint;
+
     private void OnTriggerEnter(Collider other)
     {
         if (other.GetComponentInParent<Boat>() != null)
-            RunManager.I?.TryArrive();
+            RunManager.I?.TryArrive(this);
     }
 
     private void OnDrawGizmos()

@@ -1,9 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// The contract's target point at sea. Put on an object with a trigger collider
-/// (a big invisible sphere or box). Fires when the boat passes through.
-/// Also draws a simple on-screen distance readout while you're heading to it.
+/// A contract's target point at sea. Put on an object with a trigger collider
+/// (a big invisible sphere or box). Only counts when it's the active contract's target.
+/// Shows a distance readout while it's the current objective.
 /// </summary>
 public class TargetCoordinate : MonoBehaviour
 {
@@ -18,14 +18,15 @@ public class TargetCoordinate : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (other.GetComponentInParent<Boat>() != null)
-            RunManager.I?.ReachCoordinate();
+            RunManager.I?.ReachCoordinate(this);
     }
 
     private void OnGUI()
     {
-        var run = RunManager.I;
+        RunManager run = RunManager.I;
         if (run == null || boat == null) return;
         if (run.State != RunState.Sailing || run.CoordinateReached) return;
+        if (run.ActiveContract == null || run.ActiveContract.Target != this) return;
 
         float dist = Vector3.Distance(
             new Vector3(boat.position.x, 0f, boat.position.z),

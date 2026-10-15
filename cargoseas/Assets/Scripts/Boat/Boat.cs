@@ -20,8 +20,10 @@ public class Boat : MonoBehaviour
     [SerializeField] private float drag = 2f; // how fast it slows with no throttle
 
     [Header("Turning")]
-    [Tooltip("Degrees per second at full forward speed. The boat can't turn while stopped.")]
+    [Tooltip("Degrees per second at full forward speed.")]
     [SerializeField] private float turnRate = 35f;
+    [Tooltip("Degrees per second when stopped, so you can pivot away from a dock.")]
+    [SerializeField] private float idleTurnRate = 20f;
 
     [Header("Collision")]
     [Tooltip("Distance from the boat's pivot to the bow/stern.")]
@@ -70,9 +72,12 @@ public class Boat : MonoBehaviour
         float rate = Mathf.Abs(throttle) > 0.01f ? acceleration : drag;
         Speed = Mathf.MoveTowards(Speed, targetSpeed, rate * dt);
 
-        // Turning scales with speed and flips when reversing, like a real boat.
+        // Turning gets stronger with speed and flips when reversing, like a real boat.
+        // A slow pivot is allowed when stopped so you can leave a dock you drove into bow-first.
         float speedFactor = Mathf.Clamp01(Mathf.Abs(Speed) / maxForwardSpeed);
-        float yaw = steer * turnRate * speedFactor * Mathf.Sign(Speed) * dt;
+        float rateNow = Mathf.Lerp(idleTurnRate, turnRate, speedFactor);
+        float direction = Speed < -0.01f ? -1f : 1f;
+        float yaw = steer * rateNow * direction * dt;
 
         Vector3 step = transform.forward * (Speed * dt);
         if (IsBlocked(step))

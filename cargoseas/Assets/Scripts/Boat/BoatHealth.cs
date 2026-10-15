@@ -14,6 +14,23 @@ public class BoatHealth : MonoBehaviour
 
     private void Awake() => Current = maxHealth;
 
+    private void Start()
+    {
+        if (RunManager.I != null) RunManager.I.OnStateChanged += HandleStateChanged;
+    }
+
+    private void OnDestroy()
+    {
+        if (RunManager.I != null) RunManager.I.OnStateChanged -= HandleStateChanged;
+    }
+
+    // MVP: the harbour patches the hull for free after every delivery.
+    // Later this is a good place to charge money for repairs instead.
+    private void HandleStateChanged(RunState state)
+    {
+        if (state == RunState.Arrived) Repair();
+    }
+
     public void Damage(float amount)
     {
         if (amount <= 0f || Current <= 0f) return;

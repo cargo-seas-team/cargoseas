@@ -1,8 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Puts everything back when a run fails, and rescues the player if they fall in the water.
-/// Remembers where the boat and player start, so you don't need to set spawn points by hand.
+/// Puts things back when a run fails, and rescues the player if they fall in the water.
+/// Tracks which island is "safe" (where the current voyage started, or where you last arrived)
+/// and where the boat was when the voyage began.
 /// Put on the RunManager object.
 /// </summary>
 public class RunReset : MonoBehaviour
@@ -16,8 +17,8 @@ public class RunReset : MonoBehaviour
     [Tooltip("Below this height the player counts as having fallen in.")]
     [SerializeField] private float fallHeight = -3f;
 
-    private Vector3 boatStartPos, playerStartPos;
-    private Quaternion boatStartRot, playerStartRot;
+    private Vector3 voyageBoatPos, safePos;
+    private Quaternion voyageBoatRot, safeRot;
     private string message;
     private float messageUntil;
 
@@ -27,28 +28,57 @@ public class RunReset : MonoBehaviour
         if (helm == null) helm = FindObjectOfType<BoatHelm>();
         if (player == null) player = FindObjectOfType<PlayerController>();
 
-        boatStartPos = boat.transform.position;
-        boatStartRot = boat.transform.rotation;
-        playerStartPos = player.transform.position;
-        playerStartRot = player.transform.rotation;
+        voyageBoatPos = boat.transform.position;
+        voyageBoatRot = boat.transform.rotation;
+        safePos = player.transform.position;
+        safeRot = player.transform.rotation;
     }
 
     private void Start()
     {
-        if (RunManager.I != null) RunManager.I.OnRunFailed += HandleRunFailed;
+        if (RunManager.I == null) return;
+        RunManager.I.OnRunFailed += HandleRunFailed;
+        RunManager.I.OnStateChanged += HandleStateChanged;
     }
 
     private void OnDestroy()
     {
-        if (RunManager.I != null) RunManager.I.OnRunFailed -= HandleRunFailed;
+        if (RunManager.I == null) return;
+        RunManager.I.OnRunFailed -= HandleRunFailed;
+        RunManager.I.OnStateChanged -= HandleStateChanged;
+    }
+
+    private void HandleStateChanged(RunState state)
+    {
+        if (state == RunState.Sailing)
+        {
+            // Remember where this voyage began, so a failure puts us back here.
+            voyageBoatPos = boat.transform.position;
+            voyageBoatRot = boat.transform.rotation;
+
+            Contract c = RunManager.I.ActiveContract;
+            if (c != null && c.Origin != null) SetSafe(c.Origin.RespawnPoint);
+        }
+        else if (state == RunState.Arrived)
+        {
+            Contract c = RunManager.I.LastCompletedContract;
+            if (c != null && c.Destination != null) SetSafe(c.Destination.RespawnPoint);
+        }
+    }
+
+    private void SetSafe(Transform point)
+    {
+        if (point == null) return;
+        safePos = point.position;
+        safeRot = point.rotation;
     }
 
     private void HandleRunFailed(string reason)
     {
         helm?.ForceRelease();
-        boat.ResetTo(boatStartPos, boatStartRot);
+        boat.ResetTo(voyageBoatPos, voyageBoatRot);
         boat.GetComponent<BoatHealth>()?.Repair();
-        player.Teleport(playerStartPos, playerStartRot);
+        player.Teleport(safePos, safeRot);
         Show($"Run failed: {reason}. Take a new contract.", 4f);
     }
 
@@ -64,7 +94,7 @@ public class RunReset : MonoBehaviour
         }
         else
         {
-            player.Teleport(playerStartPos, playerStartRot);
+            player.Teleport(safePos, safeRot);
         }
     }
 
