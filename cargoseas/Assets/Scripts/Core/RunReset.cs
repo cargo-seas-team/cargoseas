@@ -10,7 +10,9 @@ public class RunReset : MonoBehaviour
 {
     [SerializeField] private Boat boat;
     [SerializeField] private BoatHelm helm;
-    [SerializeField] private PlayerController player;
+    // The local player. Players are spawned by the network now, so this is looked up at runtime.
+    private PlayerController player;
+    private bool haveSafe;
 
     [Tooltip("Where a player who falls overboard mid-voyage is put back. HelmSeat works well.")]
     [SerializeField] private Transform deckRespawn;
@@ -26,12 +28,28 @@ public class RunReset : MonoBehaviour
     {
         if (boat == null) boat = FindObjectOfType<Boat>();
         if (helm == null) helm = FindObjectOfType<BoatHelm>();
-        if (player == null) player = FindObjectOfType<PlayerController>();
 
         voyageBoatPos = boat.transform.position;
         voyageBoatRot = boat.transform.rotation;
-        safePos = player.transform.position;
-        safeRot = player.transform.rotation;
+    }
+
+    /// <summary>
+    /// Ensures that the player reference is valid. If not, tries to find the local player.
+    /// </summary>
+    /// <returns> True if the player reference is valid, false if not.</returns>
+    private bool EnsurePlayer()
+    {
+        if (player != null) return true;
+        player = PlayerController.Local;
+        if (player == null) return false;
+
+        if (!haveSafe) // until a voyage sets a better one, "safe" is where we spawned
+        {
+            safePos = player.transform.position;
+            safeRot = player.transform.rotation;
+            haveSafe = true;
+        }
+        return true;
     }
 
     private void Start()
@@ -71,6 +89,7 @@ public class RunReset : MonoBehaviour
         if (point == null) return;
         safePos = point.position;
         safeRot = point.rotation;
+        haveSafe = true;
     }
 
     private void HandleRunFailed(string reason)
@@ -78,12 +97,13 @@ public class RunReset : MonoBehaviour
         helm?.ForceRelease();
         boat.ResetTo(voyageBoatPos, voyageBoatRot);
         boat.GetComponent<BoatHealth>()?.Repair();
-        player.Teleport(safePos, safeRot);
+        if(EnsurePlayer()) player.Teleport(safePos, safeRot);
         Show($"Run failed: {reason}. Take a new contract.", 4f);
     }
 
     private void Update()
     {
+        if (!EnsurePlayer()) return;
         if (player.transform.position.y > fallHeight) return;
 
         bool sailing = RunManager.I != null && RunManager.I.State == RunState.Sailing;

@@ -8,6 +8,12 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
+    /// <summary> The player this machine controls. Null until joined a session. Set by PlayerNetwork.</summary>
+    public static PlayerController Local { get; set; }
+
+    /// <summary>Set by on-screen UI while the mouse is over it, so clicking a button doesn't re-lock the cursor.</summary>
+    public static bool BlockCursorRelock { get; set; }
+
     [Header("References")]
     [SerializeField] private Transform cameraPivot; // the child Camera's transform
 
@@ -34,6 +40,8 @@ public class PlayerController : MonoBehaviour
     private bool grounded;
     private float pitch;
 
+    private bool ownsCursor;
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -44,7 +52,25 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    private void OnEnable() => LockCursor(true);
+    /// <summary>
+    /// Locks the cursor when this player is enabled, and unlocks it when disabled.
+    /// </summary>
+    private void OnEnable()
+    {
+        if (Local != this) return;
+        LockCursor(true);
+        ownsCursor = true;
+    }
+
+    /// <summary>
+    /// Unlocks the cursor when this player is disabled, but only if it owns the cursor (i.e. is the local player).
+    /// </summary>
+    private void OnDisable()
+    {
+        if (!ownsCursor) return;
+        LockCursor(false);
+        ownsCursor = false;
+    }
 
     private void Update()
     {
@@ -111,7 +137,7 @@ public class PlayerController : MonoBehaviour
     private void HandleCursor()
     {
         if (Input.GetKeyDown(KeyCode.Escape)) LockCursor(false);
-        else if (Input.GetMouseButtonDown(0) && Cursor.lockState != CursorLockMode.Locked) LockCursor(true);
+        else if (Input.GetMouseButtonDown(0) && Cursor.lockState != CursorLockMode.Locked && !BlockCursorRelock) LockCursor(true);
     }
 
     private static void LockCursor(bool locked)

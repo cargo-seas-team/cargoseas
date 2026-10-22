@@ -38,7 +38,7 @@ public class LightningHazard : Hazard
     {
         boat = b;
         health = b.GetComponent<BoatHealth>();
-        player = FindObjectOfType<PlayerController>();
+        player = PlayerController.Local;
         gameObject.SetActive(true); // must be active before starting a coroutine
         StartCoroutine(StrikeLoop());
     }
