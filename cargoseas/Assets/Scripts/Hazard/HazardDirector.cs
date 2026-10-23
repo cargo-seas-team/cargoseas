@@ -1,4 +1,5 @@
 using UnityEngine;
+using Unity.Netcode;
 
 /// <summary>
 /// Picks one hazard at random each time a voyage starts and stops it when the voyage ends.
@@ -27,6 +28,10 @@ public class HazardDirector : MonoBehaviour
 
     private void HandleStateChanged(RunState state)
     {
+        // Only the host rolls and runs hazards, so every player doesn't get a different one.
+        // (For now only the host SEES them too; syncing hazards comes after the boat is networked.)
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer) return;
+
         if (state == RunState.Sailing)
         {
             if (hazards == null || hazards.Length == 0) return;

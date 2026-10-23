@@ -1,50 +1,71 @@
+using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
 /// Hull HP. Only takes damage while Sailing. At 0 the run fails.
-/// Put on the Boat root next to the Boat script.
+///
+/// Networking: HP lives on the host (hazards and fires only run there) and is synced so every
+/// player sees the same bar. Damage/Repair called on a client do nothing.
 /// </summary>
 [RequireComponent(typeof(Boat))]
-public class BoatHealth : MonoBehaviour
+public class BoatHealth : NetworkBehaviour
 {
     [SerializeField] private float maxHealth = 100f;
 
-    public float Current { get; private set; }
+    private readonly NetworkVariable<float> current = new NetworkVariable<float>(0f);
+
+    public float Current => current.Value;
     public float Max => maxHealth;
 
-    private void Awake() => Current = maxHealth;
-
-    private void Start()
+    public override void OnNetworkSpawn()
     {
+        if (IsServer) current.Value = maxHealth;
         if (RunManager.I != null) RunManager.I.OnStateChanged += HandleStateChanged;
     }
 
-    private void OnDestroy()
+    public override void OnNetworkDespawn()
     {
         if (RunManager.I != null) RunManager.I.OnStateChanged -= HandleStateChanged;
     }
 
-    // MVP: the harbour patches the hull for free after every delivery.
-    // Later this is a good place to charge money for repairs instead.
+    /// <summary>
+    /// Repairs the boat for free after every delivery. (MVP)
+    /// </summary>
+    /// <param name="state"> The new run state.</param>
     private void HandleStateChanged(RunState state)
     {
+        // MVP: the harbour patches the hull for free after every delivery.
+        // TODO: charge money for repairs instead.
         if (state == RunState.Arrived) Repair();
     }
 
+    /// <summary>
+    /// Called by hazards and fires to damage the boat. 
+    /// Only the host runs hazards and fires, so only it can take damage.
+    /// </summary>
+    /// <param name="amount"> The amount of damage to take. </param>
     public void Damage(float amount)
     {
-        if (amount <= 0f || Current <= 0f) return;
+        if (!IsServer) return; // only the host runs hazards and fires, so only it can take damage
+        if (amount <= 0f || current.Value <= 0f) return;
         if (RunManager.I == null || RunManager.I.State != RunState.Sailing) return;
 
-        Current = Mathf.Max(0f, Current - amount);
-        if (Current <= 0f)
-            RunManager.I.FailRun("Your boat sank");
+        current.Value = Mathf.Max(0f, current.Value - amount);
+        if (current.Value <= 0f) RunManager.I.FailRun("Your boat sank");
     }
 
-    public void Repair() => Current = maxHealth;
+    /// <summary>
+    /// Repairs the boat to full health. Only the host can do this, so only it sets the value.
+    /// </summary>
+    public void Repair()
+    {
+        if (IsServer) current.Value = maxHealth;
+    }
 
     private void OnGUI()
     {
+        if (!IsSpawned) return;
+
         // Placeholder HP bar under the debug state box.
         Rect back = new Rect(10, 90, 260, 22);
         GUI.Box(back, GUIContent.none);

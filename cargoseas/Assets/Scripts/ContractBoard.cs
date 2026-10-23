@@ -19,6 +19,21 @@ public class ContractBoard : MonoBehaviour, IInteractable
 
     public Transform RespawnPoint => respawnPoint;
 
+    /// <summary>
+    /// Builds a contract object for this board. The id is assigned by the RunManager.
+    /// </summary>
+    /// <param name="id"> The id of the contract, assigned by the RunManager. </param>
+    /// <returns> A new contract object for this board. </returns>
+    public Contract BuildContract(int id) => new Contract
+    {
+        Id = id,
+        Name = contractName,
+        Payout = payout,
+        Origin = this,
+        Target = target,
+        Destination = destination,
+    };
+
     public string Prompt
     {
         get
@@ -46,13 +61,6 @@ public class ContractBoard : MonoBehaviour, IInteractable
             return;
         }
 
-        run.AcceptContract(new Contract
-        {
-            Name = contractName,
-            Payout = payout,
-            Origin = this,
-            Target = target,
-            Destination = destination,
-        });
+        run.AcceptContract(this);
     }
 }
