@@ -1,6 +1,7 @@
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Temporary Host / Join screen for testing over Unity Transport (LAN or two editors on one PC).
@@ -12,16 +13,38 @@ public class NetworkLauncher : MonoBehaviour
     [Tooltip("A plain scene camera to look through before you have a player. Switched off once you spawn.")]
     [SerializeField] private GameObject lobbyCamera;
 
+    // Survives the reload so you can still see why you were sent back (e.g. "Host left").
+    private static string carriedStatus;
+
     private NetworkManager nm;
-    private UnityTransport transport;
     private string status = "";
+    private bool wasInSession;
+    private bool reloading;
 
     private Rect panel => new Rect(Screen.width - 230, 10, 220, 200);
 
-    private void Awake()
+    private void Start()
     {
-        nm = GetComponent<NetworkManager>();
-        transport = GetComponent<UnityTransport>();
+        nm = NetworkManager.Singleton;
+        if (nm == null)
+        {
+            Debug.LogError("NetworkLauncher: no NetworkManager in the scene.");
+            return;
+        }
+        nm.OnClientConnectedCallback += HandleConnected;
+        nm.OnClientDisconnectCallback += HandleDisconnected;
+
+        if (carriedStatus != null)
+        {
+            status = carriedStatus;
+            carriedStatus = null;
+        }
+    }
+    private void OnDestroy()
+    {
+        if (nm == null) return;
+        nm.OnClientConnectedCallback -= HandleConnected;
+        nm.OnClientDisconnectCallback -= HandleDisconnected;
     }
 
     /// <summary>
@@ -56,7 +79,20 @@ public class NetworkLauncher : MonoBehaviour
             bool wantLobby = PlayerController.Local == null;
             if (lobbyCamera.activeSelf != wantLobby) lobbyCamera.SetActive(wantLobby);
         }
+
+        if (nm == null) return;
+
+        // Session ended (for whatever reason) and NGO has finished shutting down -> start fresh.
+        if (nm.IsListening) wasInSession = true;
+        else if (wasInSession && !nm.ShutdownInProgress && !reloading)
+        {
+            reloading = true;
+            carriedStatus = status;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
     }
+
+    private UnityTransport Transport => nm.GetComponent<UnityTransport>();
 
     /// <summary>
     /// Start hosting a game. Listens on all network interfaces so other PCs on the LAN can join.
@@ -64,7 +100,7 @@ public class NetworkLauncher : MonoBehaviour
     private void StartHost()
     {
         // Listen on every network interface so other PCs on the LAN can join too.
-        transport.SetConnectionData(address, port, "0.0.0.0");
+        Transport.SetConnectionData(address, port, "0.0.0.0");
         status = nm.StartHost() ? "Hosting" : "Failed to start host (port in use?)";
     }
 
@@ -73,7 +109,7 @@ public class NetworkLauncher : MonoBehaviour
     /// </summary>
     private void StartClient()
     {
-        transport.SetConnectionData(address, port);
+        Transport.SetConnectionData(address, port);
         status = nm.StartClient() ? $"Connecting to {address}:{port}..." : "Failed to start client";
     }
 
