@@ -3,12 +3,16 @@ using Unity.Netcode;
 
 /// <summary>
 /// Picks one hazard at random each time a voyage starts and stops it when the voyage ends.
-/// Drag the Shark and Lightning objects into the Hazards list.
+///
+/// Networking: the host rolls the hazard and stores its index in a NetworkVariable.
+/// Every machine starts/stops the same hazard when that changes (late joiners included).
 /// </summary>
-public class HazardDirector : MonoBehaviour
+public class HazardDirector : NetworkBehaviour
 {
     [SerializeField] private Boat boat;
     [SerializeField] private Hazard[] hazards;
+
+    private readonly NetworkVariable<int> activeIndex = new NetworkVariable<int>(-1);
 
     private Hazard active;
 
@@ -21,29 +25,63 @@ public class HazardDirector : MonoBehaviour
         if (RunManager.I != null) RunManager.I.OnStateChanged += HandleStateChanged;
     }
 
-    private void OnDestroy()
+    public override void OnDestroy()
     {
         if (RunManager.I != null) RunManager.I.OnStateChanged -= HandleStateChanged;
+        base.OnDestroy();
     }
 
+    public override void OnNetworkSpawn()
+    {
+        activeIndex.OnValueChanged += HandleActiveChanged;
+        Apply(activeIndex.Value); // joining mid-voyage: start whatever is already running
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        activeIndex.OnValueChanged -= HandleActiveChanged;
+        Apply(-1);
+    }
+
+    /// <summary>
+    /// Called on all machines when the host rolls a new hazard or ends the voyage.
+    /// </summary>
+    /// <param name="state"> The new hazard index, or -1 if none.</param>
     private void HandleStateChanged(RunState state)
     {
-        // Only the host rolls and runs hazards, so every player doesn't get a different one.
-        // (For now only the host SEES them too; syncing hazards comes after the boat is networked.)
-        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer) return;
+        if (!IsServer) return;
 
-        if (state == RunState.Sailing)
+        if (state == RunState.Sailing && hazards != null && hazards.Length > 0)
         {
-            if (hazards == null || hazards.Length == 0) return;
-            active = hazards[Random.Range(0, hazards.Length)];
-            Debug.Log($"Hazard this voyage: {active.DisplayName}");
-            active.Begin(boat);
+            int i = Random.Range(0, hazards.Length);
+            Debug.Log($"Hazard this voyage: {hazards[i].DisplayName}");
+            activeIndex.Value = i;
         }
-        else if (active != null)
+        else
         {
-            active.End();
-            active = null;
+            activeIndex.Value = -1;
         }
+    }
+
+    /// <summary>
+    /// Called on all machines when the host rolls a new hazard or ends the voyage.
+    /// </summary>
+    /// <param name="previous"> The previous hazard index, or -1 if none.</param>
+    /// <param name="current"> The new hazard index, or -1 if none.</param>
+    private void HandleActiveChanged(int previous, int current) => Apply(current);
+
+    /// <summary>
+    /// Applies the hazard at the given index, stopping the previous one if any.
+    /// </summary>
+    /// <param name="index"> The index of the hazard to apply, or -1 to stop all hazards.</param>
+    private void Apply(int index)
+    {
+        Hazard next = hazards != null && index >= 0 && index < hazards.Length ? hazards[index] : null;
+        if (next == active) return;
+
+        if (active != null) active.End();
+        active = next;
+        if (active != null) active.Begin(boat);
     }
 
     private void OnGUI()

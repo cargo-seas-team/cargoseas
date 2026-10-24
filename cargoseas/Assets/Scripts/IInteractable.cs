@@ -3,9 +3,14 @@
 /// </summary>
 public interface IInteractable
 {
-    /// <summary>Text shown when the player looks at it, e.g. "Accept contract". Return null to hide.</summary>
+    /// <summary>
+    /// The prompt to show when the player is close enough to interact with it.
+    /// </summary>
     string Prompt { get; }
 
-    /// <summary>Called when the player presses the interact key while looking at it.</summary>
+    /// <summary>
+    /// Called when the player presses E on this object.
+    /// </summary>
+    /// <param name="interactor"> The PlayerInteractor that is interacting with this object.</param>
     void Interact(PlayerInteractor interactor);
 }

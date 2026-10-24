@@ -1,13 +1,21 @@
 using UnityEngine;
+using Unity.Netcode;
+using Unity.Netcode.Components;
 
 /// <summary>
 /// Circles the boat, then charges in and bites the hull. Bites deal damage when they finish,
-/// unless the player hits the shark first (stand at the rail and press E on it).
-/// Put on a root object "Shark" with a visible child that has a collider.
+/// unless a player hits the shark first (stand at the rail and press E on it).
+///
+/// Networking: the host runs the shark's AI and its NetworkTransform moves it on everyone's screen.
+/// The mode (circling/charging/biting/fleeing) and side are synced so every player gets the prompt
+/// and the warning. Hitting it sends a request to the host.
 /// </summary>
 public class SharkHazard : Hazard, IInteractable
 {
-    private enum Mode { Circling, Charging, Biting, Fleeing }
+    private enum Mode : byte { Hidden, Circling, Charging, Biting, Fleeing }
+
+    [Tooltip("The visible model + collider. Defaults to the first child.")]
+    [SerializeField] private GameObject visual;
 
     [Header("Circling")]
     [SerializeField] private float circleRadius = 14f;
@@ -27,31 +35,72 @@ public class SharkHazard : Hazard, IInteractable
 
     public override string DisplayName => "Shark";
 
+    // Synced so clients know when to show the prompt and the warning.
+    private readonly NetworkVariable<Mode> netMode = new NetworkVariable<Mode>(Mode.Hidden);
+    private readonly NetworkVariable<sbyte> netSide = new NetworkVariable<sbyte>(1);
+
     private Boat boat;
     private BoatHealth health;
-    private Mode mode;
-    private float timer;
-    private float angle; // degrees around the boat
-    private float side;  // -1 = port, +1 = starboard
+    private NetworkTransform netTransform;
+    private Mode mode; // host's working copy
+    private float timer; // host only
+    private float angle; // host only: degrees around the boat
+    private float biteShownUntil; // local: countdown for the warning text
+
+    private void Awake()
+    {
+        netTransform = GetComponent<NetworkTransform>();
+        if (visual == null && transform.childCount > 0) visual = transform.GetChild(0).gameObject;
+    }
+
+    public override void OnNetworkSpawn() => netMode.OnValueChanged += HandleModeChanged;
+    public override void OnNetworkDespawn() => netMode.OnValueChanged -= HandleModeChanged;
+
+    /// <summary>
+    /// Called on clients when the host changes the mode. Used to show the warning text for a few seconds.
+    /// </summary>
+    /// <param name="previous"> The previous mode. </param>
+    /// <param name="current"> The new mode. </param>
+    private void HandleModeChanged(Mode previous, Mode current)
+    {
+        if (current == Mode.Biting) biteShownUntil = Time.time + biteDuration;
+    }
 
     public override void Begin(Boat b)
     {
         boat = b;
         health = b.GetComponent<BoatHealth>();
+        SetVisible(true);
+
+        if (!IsServer) return;
         angle = Random.value * 360f;
-        transform.position = CirclePos();
-        gameObject.SetActive(true);
+        Vector3 start = CirclePos();
+        if (netTransform != null && IsSpawned) netTransform.Teleport(start, transform.rotation, transform.localScale);
+        else transform.position = start;
         EnterCircling();
     }
 
     public override void End()
     {
-        gameObject.SetActive(false);
+        SetVisible(false);
+        if (IsServer && IsSpawned) SetMode(Mode.Hidden);
+        mode = Mode.Hidden;
+    }
+
+    private void SetVisible(bool on)
+    {
+        if (visual != null) visual.SetActive(on);
+    }
+
+    private void SetMode(Mode m)
+    {
+        mode = m;
+        netMode.Value = m;
     }
 
     private void Update()
     {
-        if (boat == null) return;
+        if (!IsServer || boat == null || mode == Mode.Hidden) return;
         float dt = Time.deltaTime;
         float boatSpeed = Mathf.Abs(boat.Speed);
 
@@ -64,8 +113,8 @@ public class SharkHazard : Hazard, IInteractable
                 if (timer <= 0f)
                 {
                     float localX = boat.transform.InverseTransformPoint(transform.position).x;
-                    side = localX >= 0f ? 1f : -1f;
-                    mode = Mode.Charging;
+                    netSide.Value = (sbyte)(localX >= 0f ? 1 : -1);
+                    SetMode(Mode.Charging);
                 }
                 break;
 
@@ -73,7 +122,7 @@ public class SharkHazard : Hazard, IInteractable
                 MoveTowards(BitePos(), chargeSpeed + boatSpeed, dt);
                 if (Vector3.Distance(transform.position, BitePos()) < 0.3f)
                 {
-                    mode = Mode.Biting;
+                    SetMode(Mode.Biting);
                     timer = biteDuration;
                 }
                 break;
@@ -102,7 +151,7 @@ public class SharkHazard : Hazard, IInteractable
 
     private void EnterCircling()
     {
-        mode = Mode.Circling;
+        SetMode(Mode.Circling);
         timer = Random.Range(circleTimeRange.x, circleTimeRange.y);
         if (boat != null)
         {
@@ -121,7 +170,7 @@ public class SharkHazard : Hazard, IInteractable
 
     private Vector3 BitePos()
     {
-        Vector3 p = boat.transform.TransformPoint(new Vector3(side * sideOffset, 0f, 0f));
+        Vector3 p = boat.transform.TransformPoint(new Vector3(netSide.Value * sideOffset, 0f, 0f));
         p.y = biteHeight;
         return p;
     }
@@ -142,24 +191,34 @@ public class SharkHazard : Hazard, IInteractable
     // --------------------------------------------------------------
     // IInteractable: hit the shark to drive it off
 
-    private bool Hittable => mode == Mode.Charging || mode == Mode.Biting;
+    private bool Hittable => netMode.Value == Mode.Biting || netMode.Value == Mode.Charging;
 
     public string Prompt => Hittable ? "Hit the shark!" : null;
 
     public void Interact(PlayerInteractor interactor)
     {
-        if (!Hittable) return;
-        mode = Mode.Fleeing;
+        if (Hittable) HitServerRpc();
+    }
+
+    /// <summary>
+    /// Called by a client when they hit the shark. The host checks if it's still biting/charging and drives it off.
+    /// </summary>
+    [ServerRpc(RequireOwnership = false)]
+    private void HitServerRpc()
+    {
+        if (mode != Mode.Charging && mode != Mode.Biting) return; // someone else already hit it
+        SetMode(Mode.Fleeing);
         timer = fleeTime;
         Debug.Log("Shark driven off.");
     }
 
     private void OnGUI()
     {
-        if (mode != Mode.Biting) return;
+        if (netMode.Value != Mode.Biting) return;
+        float left = Mathf.Max(0f, biteShownUntil - Time.time);
         var style = new GUIStyle(GUI.skin.box) { fontSize = 20, alignment = TextAnchor.MiddleCenter };
-        string where = side > 0f ? "starboard (right)" : "port (left)";
+        string where = netSide.Value > 0 ? "starboard (right)" : "port (left)";
         GUI.Box(new Rect(Screen.width / 2f - 200, 50, 400, 36),
-            $"SHARK biting the {where} side! {timer:0.0}s", style);
+            $"SHARK biting the {where} side! {left:0.0}s", style);
     }
 }

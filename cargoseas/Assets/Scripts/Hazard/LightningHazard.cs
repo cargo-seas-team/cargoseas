@@ -1,12 +1,16 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Netcode;
 
 /// <summary>
 /// Storm voyage: every few seconds a red warning circle appears on deck, then lightning strikes it.
-/// Each strike damages the hull and starts a fire that keeps burning until the player puts it out (E).
+/// Each strike damages the hull and starts a fire that keeps burning until a player puts it out (E).
 /// Anyone standing in the circle when it hits is stunned.
-/// Put on an empty object "Lightning". Visuals are made at runtime, no prefabs needed.
+///
+/// Networking: the host picks when and where strikes land and tells everyone with ClientRpcs
+/// (warning -> strike -> fire). Each machine stuns only its own player. Fires have ids so a player
+/// on any machine can put one out: the request goes to the host, which tells everyone to remove it.
 /// </summary>
 public class LightningHazard : Hazard
 {
@@ -29,33 +33,37 @@ public class LightningHazard : Hazard
 
     private Boat boat;
     private BoatHealth health;
-    private PlayerController player;
+    private bool running; // every machine: between Begin and End (ignore late RPCs)
     private GameObject marker;
-    private readonly List<BoatFire> fires = new List<BoatFire>();
+    private readonly Dictionary<int, BoatFire> fires = new Dictionary<int, BoatFire>();
+    private int nextFireId; // host only
     private float stunMessageUntil;
 
     public override void Begin(Boat b)
     {
         boat = b;
         health = b.GetComponent<BoatHealth>();
-        player = PlayerController.Local;
-        gameObject.SetActive(true); // must be active before starting a coroutine
-        StartCoroutine(StrikeLoop());
+        running = true;
+        if (IsServer) StartCoroutine(StrikeLoop());
     }
 
     public override void End()
     {
+        running = false;
         StopAllCoroutines();
         if (marker != null) Destroy(marker);
-        foreach (BoatFire f in fires)
+        foreach (BoatFire f in fires.Values)
             if (f != null) Destroy(f.gameObject);
         fires.Clear();
-        gameObject.SetActive(false);
     }
 
+    /// <summary>
+    /// Coroutine on the host that picks random points on deck, warns everyone, then strikes and spawns fires.
+    /// </summary>
+    /// <returns> IEnumerator for the coroutine.</returns>
     private IEnumerator StrikeLoop()
     {
-        while (true)
+        while (running)
         {
             yield return new WaitForSeconds(Random.Range(strikeInterval.x, strikeInterval.y));
 
@@ -64,25 +72,103 @@ public class LightningHazard : Hazard
                 deckHeight,
                 Random.Range(-deckHalfExtents.y, deckHalfExtents.y));
 
-            marker = MakeWarningMarker(local);
+            WarnClientRpc(local);
             yield return new WaitForSeconds(warningTime);
-            if (marker != null) Destroy(marker);
 
-            Vector3 world = boat.transform.TransformPoint(local);
-            MakeFlash(world);
-
-            if (player != null && FlatDistance(player.transform.position, world) < strikeRadius)
-            {
-                player.Stun(stunTime);
-                stunMessageUntil = Time.time + stunTime;
-            }
-
+            StrikeClientRpc(local);
             health?.Damage(strikeDamage);
-            if (!isActiveAndEnabled) yield break; // that strike sank the boat and ended the voyage
+            if (!running) yield break; // that strike sank the boat and ended the voyage
 
-            fires.RemoveAll(f => f == null);
-            if (fires.Count < maxFires)
-                fires.Add(BoatFire.Spawn(boat, local, health, fireDamagePerSecond));
+            if (CountFires() < maxFires)
+                SpawnFireClientRpc(nextFireId++, local);
+        }
+    }
+
+    /// <summary>
+    /// ClientRpc called by the host to warn everyone that lightning is about to strike a given point on deck.
+    /// </summary>
+    /// <param name="local"> The point on deck (boat-local) where lightning will strike.</param>
+    [ClientRpc]
+    private void WarnClientRpc(Vector3 local)
+    {
+        if (!running || boat == null) return;
+        if (marker != null) Destroy(marker);
+        marker = MakeWarningMarker(local);
+    }
+
+    /// <summary>
+    /// ClientRpc called by the host to tell everyone that lightning has struck a given point on deck.
+    /// </summary>
+    /// <param name="local"> The point on deck (boat-local) where lightning struck.</param>
+    [ClientRpc]
+    private void StrikeClientRpc(Vector3 local)
+    {
+        if (!running || boat == null) return;
+        if (marker != null) Destroy(marker);
+
+        Vector3 world = boat.transform.TransformPoint(local);
+        MakeFlash(world);
+
+        // Each machine checks only its own player.
+        PlayerController me = PlayerController.Local;
+        if (me != null && FlatDistance(me.transform.position, world) < strikeRadius)
+        {
+            me.Stun(stunTime);
+            stunMessageUntil = Time.time + stunTime;
+        }
+    }
+
+    /// <summary>
+    /// ClientRpc called by the host to tell everyone to spawn a fire at a given point on deck.
+    /// </summary>
+    /// <param name="fireId"> The id of the fire to spawn. Used to identify it later when a player puts it out.</param>
+    /// <param name="local"> The point on deck (boat-local) where the fire should be spawned.</param>
+    [ClientRpc]
+    private void SpawnFireClientRpc(int fireId, Vector3 local)
+    {
+        if (!running || boat == null) return;
+        fires[fireId] = BoatFire.Spawn(boat, local, health, fireDamagePerSecond, this, fireId);
+    }
+
+    /// <summary>
+    /// Counts the number of active fires on deck. Used to limit the number of fires spawned.
+    /// </summary>
+    /// <returns> The number of active fires on deck.</returns>
+    private int CountFires()
+    {
+        int n = 0;
+        foreach (BoatFire f in fires.Values) if (f != null) n++;
+        return n;
+    }
+
+    /// <summary>
+    /// Called by a player on any machine to request that the host put out a fire. 
+    /// The host will then tell everyone to remove it.
+    /// </summary>
+    /// <param name="fireId"> The id of the fire to put out.</param>
+    public void RequestPutOut(int fireId) => PutOutServerRpc(fireId);
+
+    /// <summary>
+    /// ServerRpc called by a player on any machine to request that the host put out a fire.
+    /// </summary>
+    /// <param name="fireId"> The id of the fire to put out.</param>
+    [ServerRpc(RequireOwnership = false)]
+    private void PutOutServerRpc(int fireId)
+    {
+        if (fires.ContainsKey(fireId)) FireOutClientRpc(fireId); // ignore if someone already put it out
+    }
+
+    /// <summary>
+    /// ClientRpc called by the host to tell everyone to remove a fire from deck.
+    /// </summary>
+    /// <param name="fireId"> The id of the fire to remove.</param>
+    [ClientRpc]
+    private void FireOutClientRpc(int fireId)
+    {
+        if (fires.TryGetValue(fireId, out BoatFire f))
+        {
+            if (f != null) Destroy(f.gameObject);
+            fires.Remove(fireId);
         }
     }
 
