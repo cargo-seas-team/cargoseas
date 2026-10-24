@@ -693,7 +693,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b41e830e4e765744a89c37c853d633df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 100
+  maxHealth: 100000
 --- !u!114 &221124846
 MonoBehaviour:
   m_ObjectHideFlags: 0

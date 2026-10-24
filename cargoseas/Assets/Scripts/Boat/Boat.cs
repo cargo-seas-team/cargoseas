@@ -56,6 +56,30 @@ public class Boat : NetworkBehaviour
 
     private readonly HashSet<CharacterController> riders = new HashSet<CharacterController>();
     private readonly List<CharacterController> riderBuffer = new List<CharacterController>();
+    private static readonly List<Boat> all = new List<Boat>();
+
+    /// <summary>
+    /// Returns true if the given CharacterController is currently being carried by this boat.
+    /// </summary>
+    /// <param name="cc"> The CharacterController to check. </param>
+    /// <returns> True if the CharacterController is currently on the deck of this boat, false otherwise. </returns>
+    public bool IsCarrying(CharacterController cc) => riders.Contains(cc);
+
+    /// <summary>
+    /// Returns the first boat that is currently carrying the given CharacterController, or null if none are carrying it.
+    /// </summary>
+    /// <param name="cc"> The CharacterController to check. </param>
+    /// <returns> The first boat that is currently carrying the given CharacterController, or null if none are carrying it. </returns>
+    public static Boat FindCarrying(CharacterController cc)
+    {
+        foreach (Boat boat in all)
+        {
+            if (boat.IsCarrying(cc)) return boat;
+        }
+        return null;
+    }
+    private void OnEnable() => all.Add(this);
+    private void OnDisable() => all.Remove(this);
 
     private void Reset()
     {

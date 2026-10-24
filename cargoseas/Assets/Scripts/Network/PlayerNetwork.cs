@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// Turns a spawned player into either "me" (the local player) or a remote copy of someone else.
 /// Every client has a copy of every player. Only the copy you own should read your keyboard, render your camera and show your prompts. 
-/// Everyone else's copy is just a body that OwnerNetworkTransform moves around.
+/// Everyone else's copy is just a body that PlayerMotionSync moves around.
 /// </summary>
 [RequireComponent(typeof(NetworkObject))]
 public class PlayerNetwork : NetworkBehaviour
@@ -78,10 +78,6 @@ public class PlayerNetwork : NetworkBehaviour
 
         Transform p = PlayerSpawnPoints.I.Get(OwnerClientId);
         controller.Teleport(p.position, p.rotation);
-
-        // Tell the NetworkTransform this was a jump, so other players don't see us slide in from (0,0,0).
-        var nt = GetComponent<OwnerNetworkTransform>();
-        if (nt != null) nt.Teleport(transform.position, transform.rotation, transform.localScale);
     }
 
 }
