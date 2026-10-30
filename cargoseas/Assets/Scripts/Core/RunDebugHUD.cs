@@ -19,7 +19,11 @@ public class RunDebugHUD : MonoBehaviour
         if (RunManager.I != null) RunManager.I.OnContractCompleted -= HandleCompleted;
     }
 
-    private void HandleCompleted(Contract c)
+    /// <summary>
+    /// Shows a "Delivered!" banner for a few seconds when a contract is completed.
+    /// </summary>
+    /// <param name="c"> The contract that was completed.</param>
+    private void HandleCompleted(ContractDefinition c)
     {
         banner = $"Delivered! +${c.Payout}";
         bannerUntil = Time.time + 3f;

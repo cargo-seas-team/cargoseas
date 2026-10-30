@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -7,7 +8,35 @@ using UnityEngine;
 /// </summary>
 public class TargetCoordinate : MonoBehaviour
 {
+    [Tooltip("Unique id that contracts use to name this target.")]
+    [SerializeField] private string id = "outbound";
+
+    public string Id => id;
+
+    private static readonly Dictionary<string, TargetCoordinate> all = new Dictionary<string, TargetCoordinate>();
+
+    /// <summary>
+    /// Finds a TargetCoordinate by its unique id. Returns null if not found.
+    /// </summary>
+    /// <param name="targetId"> The unique id of the target coordinate to find.</param>
+    /// <returns> The TargetCoordinate with the specified id, or null if not found.</returns>
+    public static TargetCoordinate Find(string targetId) =>
+        !string.IsNullOrEmpty(targetId) && all.TryGetValue(targetId, out TargetCoordinate t) ? t : null;
+
     private Transform boat;
+
+    private void OnEnable()
+    {
+        if (string.IsNullOrEmpty(id)) { Debug.LogWarning($"TargetCoordinate '{name}' has no id.", this); return; }
+        if (all.TryGetValue(id, out TargetCoordinate other) && other != this)
+            Debug.LogWarning($"Two TargetCoordinates use the id '{id}': '{other.name}' and '{name}'.", this);
+        all[id] = this;
+    }
+
+    private void OnDisable()
+    {
+        if (!string.IsNullOrEmpty(id) && all.TryGetValue(id, out TargetCoordinate t) && t == this) all.Remove(id);
+    }
 
     private void Start()
     {
@@ -26,7 +55,7 @@ public class TargetCoordinate : MonoBehaviour
         RunManager run = RunManager.I;
         if (run == null || boat == null) return;
         if (run.State != RunState.Sailing || run.CoordinateReached) return;
-        if (run.ActiveContract == null || run.ActiveContract.Target != this) return;
+        if (run.ActiveContract == null || run.ActiveContract.TargetId != id) return;
 
         float dist = Vector3.Distance(
             new Vector3(boat.position.x, 0f, boat.position.z),

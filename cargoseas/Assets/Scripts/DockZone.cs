@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -7,10 +8,38 @@ using UnityEngine;
 /// </summary>
 public class DockZone : MonoBehaviour
 {
-    [Tooltip("Where the player is put back if they fall in the water near this island.")]
+    [Tooltip("Unique id that contracts use to name this dock.")]
+    [SerializeField] private string id = "start";
+    [Tooltip("Where players are put back on this island: after arriving here, if a voyage from here fails, " +
+             "or if they fall in the water nearby.")]
     [SerializeField] private Transform respawnPoint;
 
+    public string Id => id;
     public Transform RespawnPoint => respawnPoint;
+
+    // All DockZones in the loaded scenes, keyed by id. Used by RunManager to find the origin and destination.
+    private static readonly Dictionary<string, DockZone> all = new Dictionary<string, DockZone>();
+
+    /// <summary>
+    /// Registers this DockZone in the static dictionary when it is enabled.
+    /// </summary>
+    /// <param name="dockId"> The unique id of the dock zone.</param>
+    /// <returns> True if the dock zone was successfully registered; false if a dock zone with the same id already exists.</returns>
+    public static DockZone Find(string dockId) => 
+        !string.IsNullOrEmpty(dockId) && all.TryGetValue(dockId, out DockZone d) ? d : null;
+
+    private void OnEnable()
+    {
+        if (string.IsNullOrEmpty(id)) { Debug.LogWarning($"DockZone '{name}' has no id.", this); return; }
+        if (all.TryGetValue(id, out DockZone other) && other != this)
+            Debug.LogWarning($"Two DockZones use the id '{id}': '{other.name}' and '{name}'.", this);
+        all[id] = this;
+    }
+
+    private void OnDisable()
+    {
+        if (!string.IsNullOrEmpty(id) && all.TryGetValue(id, out DockZone d) && d == this) all.Remove(id);
+    }
 
     private void OnTriggerEnter(Collider other)
     {

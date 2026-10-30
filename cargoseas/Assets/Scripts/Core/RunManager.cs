@@ -1,20 +1,8 @@
 using System;
-using System.Linq;
 using UnityEngine;
 using Unity.Netcode;
 
 public enum RunState { AtIsland, Sailing, Arrived }
-
-/// <summary>One delivery job: from the board's island, through a target coordinate, to a destination dock.</summary>
-public class Contract
-{
-    public int Id; // assigned by the RunManager
-    public string Name;
-    public int Payout;
-    public ContractBoard Origin;
-    public TargetCoordinate Target; // may be null = no coordinate required
-    public DockZone Destination;
-}
 
 /// <summary>
 /// Everything about the run that all players must agree on, packed into one struct so it
@@ -66,25 +54,23 @@ public class RunManager : NetworkBehaviour
 {
     public static RunManager I { get; private set; }
 
-    [Tooltip("Every contract board in the scene. A contract's network id is its index in this list. " +
-            "Leave empty to auto-fill (sorted by object name, so give boards unique names).")]
-    [SerializeField] private ContractBoard[] boards;
+    [Tooltip("Every contract in the game. A contract's network id is its index in this list.")]
+    [SerializeField] private ContractDefinition[] catalog;
 
     private readonly NetworkVariable<RunSnapshot> run = new NetworkVariable<RunSnapshot>(RunSnapshot.Initial);
-    private Contract[] contracts; // built from boards, indexed by id
 
     public RunState State => run.Value.State;
     public int Money => run.Value.Money;
     public bool CoordinateReached => run.Value.CoordinateReached;
-    public Contract ActiveContract => Lookup(run.Value.ActiveContractId);
+    public ContractDefinition ActiveContract => Lookup(run.Value.ActiveContractId);
     public bool HasContract => ActiveContract != null;
-    public Contract LastCompletedContract => Lookup(run.Value.LastCompletedId);
+    public ContractDefinition LastCompletedContract => Lookup(run.Value.LastCompletedId);
 
     public event Action<RunState> OnStateChanged;
     /// <summary>Fired when a voyage fails, before the state goes back to AtIsland. Carries the reason.</summary>
     public event Action<string> OnRunFailed;
     /// <summary>Fired when a contract is delivered, just before the state becomes Arrived.</summary>
-    public event Action<Contract> OnContractCompleted;
+    public event Action<ContractDefinition> OnContractCompleted;
 
     private void Awake()
     {
@@ -95,7 +81,9 @@ public class RunManager : NetworkBehaviour
             return;
         }
         I = this;
-        BuildContracts();
+
+        if (catalog == null || catalog.Length == 0)
+            Debug.LogError("RunManager: the contract Catalog is empty.");
     }
 
     public override void OnDestroy()
@@ -131,17 +119,16 @@ public class RunManager : NetworkBehaviour
     }
 
     /// <summary>
-    /// Called by a ContractBoard when the player accepts a contract. 
-    /// Only the host can accept contracts, and only if no contract is active and the player isn't sailing.
+    /// Called by a ContractBoard when the player accepts a contract.
     /// </summary>
-    /// <param name="board"> The board whose contract is being accepted. </param>
-    public void AcceptContract(ContractBoard board)
+    /// <param name="contract"> The contract being accepted. </param>
+    public void AcceptContract(ContractDefinition contract)
     {
         if (!InSession() || HasContract || State == RunState.Sailing) return;
-        int id = Array.IndexOf(boards, board);
+        int id = Array.IndexOf(catalog, contract);
         if (id < 0)
         {
-            Debug.LogError($"RunManager: board '{board.name}' isn't in the boards list.");
+            Debug.LogError($"RunManager: contract '{contract.name}' isn't in the Catalog.");
             return;
         }
         AcceptContractServerRpc(id);
@@ -156,11 +143,17 @@ public class RunManager : NetworkBehaviour
     private void AcceptContractServerRpc(int id)
     {
         RunSnapshot s = run.Value;
-        Contract c = Lookup(id);
+        ContractDefinition c = Lookup(id);
         if (c == null || s.ActiveContractId >= 0 || s.State == RunState.Sailing) return;
 
+        // Catch id typos early instead of finding out at the end of a voyage.
+        if (DockZone.Find(c.DestinationDockId) == null)
+            Debug.LogWarning($"Contract '{c.name}': no DockZone with id '{c.DestinationDockId}' is loaded.");
+        if (c.HasTarget && TargetCoordinate.Find(c.TargetId) == null)
+            Debug.LogWarning($"Contract '{c.name}': no TargetCoordinate with id '{c.TargetId}' is loaded.");
+
         s.ActiveContractId = id;
-        s.CoordinateReached = c.Target == null;
+        s.CoordinateReached = !c.HasTarget;
         if (s.State == RunState.Arrived) s.State = RunState.AtIsland; // ready for the next voyage
         run.Value = s;
 
@@ -173,7 +166,7 @@ public class RunManager : NetworkBehaviour
     /// </summary>
     public void StartVoyage()
     {
-        if (!InSession() || !HasContract || State == RunState.Sailing) return;
+        if (!InSession() || !HasContract || State != RunState.AtIsland) return;
         StartVoyageServerRpc();
     }
 
@@ -188,7 +181,6 @@ public class RunManager : NetworkBehaviour
         if (s.State != RunState.AtIsland || s.ActiveContractId < 0) return;
         s.State = RunState.Sailing;
         run.Value = s;
-        Debug.Log("Voyage started. Head for the target coordinate.");
     }
 
     /// <summary>
@@ -199,8 +191,8 @@ public class RunManager : NetworkBehaviour
     public void ReachCoordinate(TargetCoordinate target)
     {
         if (!InSession() || State != RunState.Sailing || !HasContract || CoordinateReached) return;
-        if (target != ActiveContract.Target) return;
-        ReachCoordinateServerRpc(ActiveContract.Id);
+        if (target.Id != ActiveContract.TargetId) return;
+        ReachCoordinateServerRpc(run.Value.ActiveContractId);
     }
 
     /// <summary>
@@ -215,7 +207,7 @@ public class RunManager : NetworkBehaviour
         if (s.State != RunState.Sailing || s.ActiveContractId != contractId || s.CoordinateReached) return;
         s.CoordinateReached = true;
         run.Value = s;
-        Debug.Log("Target coordinate reached. Head for the destination dock.");
+        Debug.Log("Target coordinate reached. Head for the destination.");
     }
 
     /// <summary>
@@ -226,8 +218,8 @@ public class RunManager : NetworkBehaviour
     public void TryArrive(DockZone dock)
     {
         if (!InSession() || State != RunState.Sailing || !HasContract || !CoordinateReached) return;
-        if (dock != ActiveContract.Destination) return;
-        ArriveServerRpc(ActiveContract.Id);
+        if (dock.Id != ActiveContract.DestinationDockId) return;
+        ArriveServerRpc(run.Value.ActiveContractId);
     }
 
     /// <summary>
@@ -240,8 +232,8 @@ public class RunManager : NetworkBehaviour
     {
         RunSnapshot s = run.Value;
         if (s.State != RunState.Sailing || s.ActiveContractId != contractId || !s.CoordinateReached) return;
-        
-        Contract done = Lookup(contractId);
+
+        ContractDefinition done = Lookup(contractId);
         s.Money += done.Payout;
         s.LastCompletedId = contractId;
         s.ActiveContractId = -1;
@@ -256,15 +248,27 @@ public class RunManager : NetworkBehaviour
     [ClientRpc]
     private void ContractCompletedClientRpc(int contractId)
     {
-        Contract done = Lookup(contractId);
-        if (done != null) OnContractCompleted?.Invoke(done);
+        ContractDefinition c = Lookup(contractId);
+        if (c != null) OnContractCompleted?.Invoke(c);
     }
 
     /// <summary>
-    /// Called by the boat when the player fails a voyage (sinks, runs out of time, etc.).
+    /// Called by the boat when the player fails the voyage.
     /// </summary>
     /// <param name="reason"> The reason the voyage failed, for logging and display to the player. </param>
     public void FailRun(string reason)
+    {
+        if (!InSession() || State != RunState.Sailing) return;
+        FailRunServerRpc(reason);
+    }
+
+    /// <summary>
+    /// ServerRpc called by FailRun.
+    /// Resets the run state to AtIsland and clears the active contract.
+    /// </summary>
+    /// <param name="reason"> The reason the voyage failed, for logging and display to the player. </param>
+    [ServerRpc(RequireOwnership = false)]
+    private void FailRunServerRpc(string reason)
     {
         RunSnapshot s = run.Value;
         if (s.State != RunState.Sailing) return;
@@ -300,27 +304,10 @@ public class RunManager : NetworkBehaviour
     }
 
     /// <summary>
-    /// Looks up a contract by its id. Returns null if the id is invalid or the contracts array isn't built yet.
+    /// Looks up a contract by its id in the catalog. Returns null if the id is invalid or the catalog is empty.
     /// </summary>
     /// <param name="id"> The id of the contract to look up. </param>
-    /// <returns> The contract with the given id, or null if the id is invalid. </returns>
-    private Contract Lookup(int id) => contracts != null && id >= 0 && id < contracts.Length ? contracts[id] : null;
-
-    /// <summary>
-    /// Builds the contracts array from the boards array. 
-    /// If boards is empty, finds all ContractBoards in the scene and sorts them by name.
-    /// </summary>
-    private void BuildContracts()
-    {
-        if (boards == null || boards.Length == 0)
-        {
-            // Every machine loads the same scene, so sorting by name gives everyone the same order.
-            boards = FindObjectsOfType<ContractBoard>().OrderBy(b => b.name, StringComparer.Ordinal).ToArray();
-            if (boards.Select(b => b.name).Distinct().Count() != boards.Length)
-                Debug.LogError("RunManager: two ContractBoards share a name. Rename them or fill the Boards list by hand.");
-        }
-        contracts = new Contract[boards.Length];
-        for (int i = 0; i < boards.Length; i++)
-            contracts[i] = boards[i].BuildContract(i);
-    }
+    /// <returns> The ContractDefinition with the specified id, or null if not found. </returns>
+    private ContractDefinition Lookup(int id) =>
+        catalog != null && id >= 0 && id < catalog.Length ? catalog[id] : null;
 }

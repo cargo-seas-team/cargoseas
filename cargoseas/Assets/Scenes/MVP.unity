@@ -154,9 +154,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b35541f140e7584e8e94dd002c25bea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  boards:
-  - {fileID: 2062019644}
-  - {fileID: 578491557}
+  catalog:
+  - {fileID: 11400000, guid: b362d4a1f983c584aa41caf716813c5c, type: 2}
+  - {fileID: 11400000, guid: 552b7c3af88a0744fb1a875d0532bed2, type: 2}
 --- !u!4 &15926999
 Transform:
   m_ObjectHideFlags: 0
@@ -934,6 +934,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 591d74dbf2b44fe4db06c2c10febe1cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  id: return
 --- !u!135 &301420593
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -986,7 +987,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   address: 127.0.0.1
   port: 7777
-  lobbyCamera: {fileID: 1173961990}
+  coreScene: Core
 --- !u!4 &497467389
 Transform:
   m_ObjectHideFlags: 0
@@ -1068,6 +1069,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49da06b33883c7f43ad423a074485288, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  id: end
   respawnPoint: {fileID: 175401440}
 --- !u!1 &578491556
 GameObject:
@@ -1101,11 +1103,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf6720e49f841a3409ff1129613601e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contractName: Return Shipment
-  payout: 100
-  target: {fileID: 301420592}
-  destination: {fileID: 910266716}
-  respawnPoint: {fileID: 175401440}
+  contract: {fileID: 0}
 --- !u!65 &578491558
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1258,6 +1256,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 591d74dbf2b44fe4db06c2c10febe1cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  id: outbound
 --- !u!1 &656318398
 GameObject:
   m_ObjectHideFlags: 0
@@ -1683,6 +1682,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49da06b33883c7f43ad423a074485288, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  id: start
   respawnPoint: {fileID: 1264086297}
 --- !u!65 &910266717
 BoxCollider:
@@ -2704,11 +2704,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf6720e49f841a3409ff1129613601e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contractName: Deliver to the far island
-  payout: 100
-  target: {fileID: 641202264}
-  destination: {fileID: 570395861}
-  respawnPoint: {fileID: 1264086297}
+  contract: {fileID: 0}
 --- !u!1 &2079728707
 GameObject:
   m_ObjectHideFlags: 0

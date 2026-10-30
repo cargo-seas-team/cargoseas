@@ -7,43 +7,19 @@ using UnityEngine;
 /// </summary>
 public class ContractBoard : MonoBehaviour, IInteractable
 {
-    [Header("Contract")]
-    [SerializeField] private string contractName = "Deliver cargo";
-    [SerializeField] private int payout = 100;
-    [SerializeField] private TargetCoordinate target;
-    [SerializeField] private DockZone destination;
-
-    [Header("Island")]
-    [Tooltip("Where the player is put back if a voyage that started here fails.")]
-    [SerializeField] private Transform respawnPoint;
-
-    public Transform RespawnPoint => respawnPoint;
-
-    /// <summary>
-    /// Builds a contract object for this board. The id is assigned by the RunManager.
-    /// </summary>
-    /// <param name="id"> The id of the contract, assigned by the RunManager. </param>
-    /// <returns> A new contract object for this board. </returns>
-    public Contract BuildContract(int id) => new Contract
-    {
-        Id = id,
-        Name = contractName,
-        Payout = payout,
-        Origin = this,
-        Target = target,
-        Destination = destination,
-    };
+    [Tooltip("The contract this board offers. It must also be in RunManager's Catalog.")]
+    [SerializeField] private ContractDefinition contract;
 
     public string Prompt
     {
         get
         {
             RunManager run = RunManager.I;
-            if (run == null) return null;
+            if (run == null || contract == null) return null;
             if (run.HasContract)
-                return run.ActiveContract.Origin == this ? "Contract accepted. Go to the boat" : null;
+                return run.ActiveContract == contract ? "Contract accepted. Go to the boat" : null;
             if (run.State == RunState.Sailing) return null;
-            return $"Accept: {contractName} (${payout})";
+            return $"Accept: {contract.Name} (${contract.Payout})";
         }
     }
 
@@ -52,15 +28,15 @@ public class ContractBoard : MonoBehaviour, IInteractable
         RunManager run = RunManager.I;
         if (run == null)
         {
-            Debug.LogError("ContractBoard: no RunManager in the scene.");
+            Debug.LogError("ContractBoard: no RunManager loaded (it lives in the Core scene).");
             return;
         }
-        if (destination == null)
+        if (contract == null)
         {
-            Debug.LogError($"ContractBoard '{name}': no destination DockZone assigned.");
+            Debug.LogError($"ContractBoard '{name}': no contract assigned.", this);
             return;
         }
 
-        run.AcceptContract(this);
+        run.AcceptContract(contract);
     }
 }

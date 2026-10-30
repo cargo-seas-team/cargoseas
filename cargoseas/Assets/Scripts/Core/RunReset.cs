@@ -70,17 +70,16 @@ public class RunReset : MonoBehaviour
     {
         if (state == RunState.Sailing)
         {
-            // Remember where this voyage began, so a failure puts us back here.
-            voyageBoatPos = boat.transform.position;
-            voyageBoatRot = boat.transform.rotation;
+            ContractDefinition c = RunManager.I.ActiveContract;
+            DockZone origin = c != null ? DockZone.Find(c.OriginDockId) : null;
+            if (origin != null) SetSafe(origin.RespawnPoint);
 
-            Contract c = RunManager.I.ActiveContract;
-            if (c != null && c.Origin != null) SetSafe(c.Origin.RespawnPoint);
         }
         else if (state == RunState.Arrived)
         {
-            Contract c = RunManager.I.LastCompletedContract;
-            if (c != null && c.Destination != null) SetSafe(c.Destination.RespawnPoint);
+            ContractDefinition c = RunManager.I.LastCompletedContract;
+            DockZone destination = c != null ? DockZone.Find(c.DestinationDockId) : null;
+            if (destination != null) SetSafe(destination.RespawnPoint);
         }
     }
 

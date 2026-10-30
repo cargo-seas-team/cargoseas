@@ -4,23 +4,25 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Temporary Host / Join screen for testing over Unity Transport (LAN or two editors on one PC).
+/// Temporary Host / Join menu for testing over Unity Transport (LAN, Tailscale, or two editors on one PC).
+/// Gets replaced by Steam lobbies later.
+///
+/// Lives in the Bootstrap scene. Hosting loads the Core scene for everyone through NGO's scene
+/// manager; joining makes NGO load whatever scenes the host has. While in a session, SessionHUD
+/// (in Core) takes over, and sends everyone back here when the session ends.
 /// </summary>
 public class NetworkLauncher : MonoBehaviour
 {
+    /// <summary>Set by SessionHUD before returning here, so the menu can say why (e.g. "Host left").</summary>
+    public static string CarriedStatus;
+
     [SerializeField] private string address = "127.0.0.1";
     [SerializeField] private ushort port = 7777;
-    [Tooltip("A plain scene camera to look through before you have a player. Switched off once you spawn.")]
-    [SerializeField] private GameObject lobbyCamera;
-
-    // Survives the reload so you can still see why you were sent back (e.g. "Host left").
-    private static string carriedStatus;
+    [Tooltip("Scene loaded for everyone when you host. Must be in Build Settings.")]
+    [SerializeField] private string coreScene = "Core";
 
     private NetworkManager nm;
     private string status = "";
-    private bool wasInSession;
-    private bool reloading;
-
     private Rect panel => new Rect(Screen.width - 230, 10, 220, 200);
 
     private void Start()
@@ -28,80 +30,46 @@ public class NetworkLauncher : MonoBehaviour
         nm = NetworkManager.Singleton;
         if (nm == null)
         {
-            Debug.LogError("NetworkLauncher: no NetworkManager in the scene.");
+            Debug.LogError("NetworkLauncher: no NetworkManager. Is the Bootstrap scene first in Build Settings?");
             return;
         }
-        nm.OnClientConnectedCallback += HandleConnected;
         nm.OnClientDisconnectCallback += HandleDisconnected;
 
-        if (carriedStatus != null)
+        if (CarriedStatus != null)
         {
-            status = carriedStatus;
-            carriedStatus = null;
+            status = CarriedStatus;
+            CarriedStatus = null;
         }
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
     private void OnDestroy()
     {
-        if (nm == null) return;
-        nm.OnClientConnectedCallback -= HandleConnected;
-        nm.OnClientDisconnectCallback -= HandleDisconnected;
-    }
-
-    /// <summary>
-    /// Register callbacks for client connect / disconnect events.
-    /// </summary>
-    private void OnEnable()
-    {
-        if (nm == null) return;
-        nm.OnClientConnectedCallback += HandleConnected;
-        nm.OnClientDisconnectCallback += HandleDisconnected;
-    }
-
-    /// <summary>
-    /// Unregister callbacks for client connect / disconnect events.
-    /// </summary>
-    private void OnDisable()
-    {
-        if (nm == null) return;
-        nm.OnClientConnectedCallback -= HandleConnected;
-        nm.OnClientDisconnectCallback -= HandleDisconnected;
-    }
-
-    private void Update()
-    {
-        // IMGUI rects are measured from the top, Input.mousePosition from the bottom.
-        Vector2 mouse = Input.mousePosition;
-        PlayerController.BlockCursorRelock = panel.Contains(new Vector2(mouse.x, Screen.height - mouse.y));
-
-        // Look through the lobby camera only while we don't have our own player.
-        if (lobbyCamera != null)
-        {
-            bool wantLobby = PlayerController.Local == null;
-            if (lobbyCamera.activeSelf != wantLobby) lobbyCamera.SetActive(wantLobby);
-        }
-
-        if (nm == null) return;
-
-        // Session ended (for whatever reason) and NGO has finished shutting down -> start fresh.
-        if (nm.IsListening) wasInSession = true;
-        else if (wasInSession && !nm.ShutdownInProgress && !reloading)
-        {
-            reloading = true;
-            carriedStatus = status;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-        }
+        if (nm != null) nm.OnClientDisconnectCallback -= HandleDisconnected;
     }
 
     private UnityTransport Transport => nm.GetComponent<UnityTransport>();
 
     /// <summary>
-    /// Start hosting a game. Listens on all network interfaces so other PCs on the LAN can join.
+    /// Start hosting a game. Listens on the given port, and loads the core scene for everyone.
     /// </summary>
     private void StartHost()
     {
         // Listen on every network interface so other PCs on the LAN can join too.
         Transport.SetConnectionData(address, port, "0.0.0.0");
-        status = nm.StartHost() ? "Hosting" : "Failed to start host (port in use?)";
+        if (!nm.StartHost())
+        {
+            status = "Failed to start host (port in use?)";
+            return;
+        }
+
+        SceneEventProgressStatus load = nm.SceneManager.LoadScene(coreScene, LoadSceneMode.Single);
+        if (load != SceneEventProgressStatus.Started)
+        {
+            status = $"Couldn't load '{coreScene}': {load}. Is it in Build Settings?";
+            nm.Shutdown();
+        }
     }
 
     /// <summary>
@@ -114,23 +82,12 @@ public class NetworkLauncher : MonoBehaviour
     }
 
     /// <summary>
-    /// Called when a client connects to the server. Updates the status message.
+    /// Called when a client disconnects. If we were trying to connect, show an error message.
     /// </summary>
-    /// <param name="clientId"> The client id of the connected client.</param>
-    private void HandleConnected(ulong clientId)
-    {
-        if (nm.IsServer) status = $"Hosting. Client {clientId} joined.";
-        else if (clientId == nm.LocalClientId) status = $"Connected as client {clientId}";
-    }
-
-    /// <summary>
-    /// Called when a client disconnects from the server. Updates the status message.
-    /// </summary>
-    /// <param name="clientId"> The client id of the disconnected client.</param>
+    /// <param name="clientId"> The id of the client that disconnected.</param>
     private void HandleDisconnected(ulong clientId)
     {
-        if (nm.IsServer) status = $"Hosting. Client {clientId} left.";
-        else status = "Disconnected (is the host running?)";
+        if (!nm.IsServer) status = "Couldn't connect (is the host running?)";
     }
 
     private void OnGUI()
@@ -138,7 +95,6 @@ public class NetworkLauncher : MonoBehaviour
         if (nm == null) return;
 
         GUILayout.BeginArea(panel, GUI.skin.box);
-
         if (!nm.IsClient && !nm.IsServer)
         {
             GUILayout.Label("Address");
@@ -146,13 +102,10 @@ public class NetworkLauncher : MonoBehaviour
             if (GUILayout.Button("Host")) StartHost();
             if (GUILayout.Button("Join")) StartClient();
         }
-
-        else
+        else if (GUILayout.Button("Cancel"))
         {
-            string role = nm.IsHost ? "Host" : nm.IsServer ? "Server" : "Client";
-            GUILayout.Label($"{role}  |  id {nm.LocalClientId}");
-            if (nm.IsServer) GUILayout.Label($"Players: {nm.ConnectedClientsIds.Count}");
-            if (GUILayout.Button("Leave")) nm.Shutdown();
+            nm.Shutdown();
+            status = "";
         }
 
         if (!string.IsNullOrEmpty(status)) GUILayout.Label(status);
