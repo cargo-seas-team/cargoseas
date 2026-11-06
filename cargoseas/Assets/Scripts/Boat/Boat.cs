@@ -93,8 +93,11 @@ public class Boat : NetworkBehaviour
         netTransform = GetComponent<NetworkTransform>();
         foreach(Collider c in GetComponentsInChildren<Collider>())
         {
-            if (c.isTrigger) deckTrigger = c;
-            break;
+            if (c.isTrigger)
+            {
+                deckTrigger = c;
+                break;
+            }
         }
         if (deckTrigger == null) Debug.LogError("Boat: needs a trigger collider on the root for the deck area.");
         lastPos = transform.position;
