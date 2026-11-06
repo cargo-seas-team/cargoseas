@@ -25,6 +25,12 @@ public class LightningHazard : Hazard
     [SerializeField] private int maxFires = 4;
     [SerializeField] private float fireDamagePerSecond = 2f;
 
+    [Header("Weather")]
+    [Tooltip("Seconds for the sky to turn stormy when this hazard starts.")]
+    [SerializeField] private float stormFadeIn = 6f;
+    [Tooltip("Seconds for the sky to clear when it ends.")]
+    [SerializeField] private float stormFadeOut = 10f;
+
     [Header("Deck area (boat-local)")]
     [SerializeField] private Vector2 deckHalfExtents = new Vector2(2f, 4.5f); // x = half width, y = half length
     [SerializeField] private float deckHeight = 2f;
@@ -44,11 +50,18 @@ public class LightningHazard : Hazard
         boat = b;
         health = b.GetComponent<BoatHealth>();
         running = true;
-        if (IsServer) StartCoroutine(StrikeLoop());
+        if (IsServer)
+        {
+            StartCoroutine(StrikeLoop());
+            if (WeatherManager.I != null) WeatherManager.I.TransitionToWeather(WeatherState.Storm, stormFadeIn);
+        }
     }
 
     public override void End()
     {
+        if(running && IsServer && WeatherManager.I != null) 
+            WeatherManager.I.TransitionToWeather(WeatherState.Calm, stormFadeOut);
+
         running = false;
         StopAllCoroutines();
         if (marker != null) Destroy(marker);
@@ -107,7 +120,8 @@ public class LightningHazard : Hazard
         if (marker != null) Destroy(marker);
 
         Vector3 world = boat.transform.TransformPoint(local);
-        MakeFlash(world);
+        if(WeatherManager.I != null) WeatherManager.I.PlayStrikeLocal(world);
+        else MakeFlash(world);
 
         // Each machine checks only its own player.
         PlayerController me = PlayerController.Local;

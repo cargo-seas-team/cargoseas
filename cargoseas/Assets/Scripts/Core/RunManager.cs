@@ -11,39 +11,39 @@ public enum RunState { AtIsland, Sailing, Arrived }
 /// </summary>
 public struct RunSnapshot : INetworkSerializable, IEquatable<RunSnapshot>
 {
-    public RunState State;
-    public int Money;
-    public int ActiveContractId; // -1 = no contract
-    public bool CoordinateReached;
-    public int LastCompletedId; // -1 = none
+    public RunState state;
+    public int money;
+    public int activeContractId; // -1 = no contract
+    public bool coordinateReached;
+    public int lastCompletedId; // -1 = none
 
     public static RunSnapshot Initial => new RunSnapshot
     {
-        State = RunState.AtIsland,
-        Money = 0,
-        ActiveContractId = -1,
-        CoordinateReached = false,
-        LastCompletedId = -1,
+        state = RunState.AtIsland,
+        money = 0,
+        activeContractId = -1,
+        coordinateReached = false,
+        lastCompletedId = -1,
     };
 
-    public bool Equals(RunSnapshot other) => State == other.State
-        && Money == other.Money
-        && ActiveContractId == other.ActiveContractId
-        && CoordinateReached == other.CoordinateReached
-        && LastCompletedId == other.LastCompletedId;
+    public bool Equals(RunSnapshot other) => state == other.state
+        && money == other.money
+        && activeContractId == other.activeContractId
+        && coordinateReached == other.coordinateReached
+        && lastCompletedId == other.lastCompletedId;
 
     public override bool Equals(object obj) => obj is RunSnapshot other && Equals(other);
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
-        serializer.SerializeValue(ref State);
-        serializer.SerializeValue(ref Money);
-        serializer.SerializeValue(ref ActiveContractId);
-        serializer.SerializeValue(ref CoordinateReached);
-        serializer.SerializeValue(ref LastCompletedId);
+        serializer.SerializeValue(ref state);
+        serializer.SerializeValue(ref money);
+        serializer.SerializeValue(ref activeContractId);
+        serializer.SerializeValue(ref coordinateReached);
+        serializer.SerializeValue(ref lastCompletedId);
     }
 
-    public override int GetHashCode() => HashCode.Combine(State, Money, ActiveContractId, CoordinateReached, LastCompletedId);
+    public override int GetHashCode() => HashCode.Combine(state, money, activeContractId, coordinateReached, lastCompletedId);
 }
 
 /// <summary>
@@ -59,12 +59,12 @@ public class RunManager : NetworkBehaviour
 
     private readonly NetworkVariable<RunSnapshot> run = new NetworkVariable<RunSnapshot>(RunSnapshot.Initial);
 
-    public RunState State => run.Value.State;
-    public int Money => run.Value.Money;
-    public bool CoordinateReached => run.Value.CoordinateReached;
-    public ContractDefinition ActiveContract => Lookup(run.Value.ActiveContractId);
+    public RunState State => run.Value.state;
+    public int Money => run.Value.money;
+    public bool CoordinateReached => run.Value.coordinateReached;
+    public ContractDefinition ActiveContract => Lookup(run.Value.activeContractId);
     public bool HasContract => ActiveContract != null;
-    public ContractDefinition LastCompletedContract => Lookup(run.Value.LastCompletedId);
+    public ContractDefinition LastCompletedContract => Lookup(run.Value.lastCompletedId);
 
     public event Action<RunState> OnStateChanged;
     /// <summary>Fired when a voyage fails, before the state goes back to AtIsland. Carries the reason.</summary>
@@ -111,10 +111,10 @@ public class RunManager : NetworkBehaviour
     /// <param name="current"> The new snapshot. </param>
     private void HandleSnapshotChanged(RunSnapshot previous, RunSnapshot current)
     {
-        if (previous.State != current.State)
+        if (previous.state != current.state)
         {
-            Debug.Log($"RunState: {previous.State} -> {current.State}");
-            OnStateChanged?.Invoke(current.State);
+            Debug.Log($"RunState: {previous.state} -> {current.state}");
+            OnStateChanged?.Invoke(current.state);
         }
     }
 
@@ -144,7 +144,7 @@ public class RunManager : NetworkBehaviour
     {
         RunSnapshot s = run.Value;
         ContractDefinition c = Lookup(id);
-        if (c == null || s.ActiveContractId >= 0 || s.State == RunState.Sailing) return;
+        if (c == null || s.activeContractId >= 0 || s.state == RunState.Sailing) return;
 
         // Catch id typos early instead of finding out at the end of a voyage.
         if (DockZone.Find(c.DestinationDockId) == null)
@@ -152,9 +152,9 @@ public class RunManager : NetworkBehaviour
         if (c.HasTarget && TargetCoordinate.Find(c.TargetId) == null)
             Debug.LogWarning($"Contract '{c.name}': no TargetCoordinate with id '{c.TargetId}' is loaded.");
 
-        s.ActiveContractId = id;
-        s.CoordinateReached = !c.HasTarget;
-        if (s.State == RunState.Arrived) s.State = RunState.AtIsland; // ready for the next voyage
+        s.activeContractId = id;
+        s.coordinateReached = !c.HasTarget;
+        if (s.state == RunState.Arrived) s.state = RunState.AtIsland; // ready for the next voyage
         run.Value = s;
 
         Debug.Log($"Contract accepted: {c.Name} (${c.Payout}). Head to the boat.");
@@ -178,8 +178,8 @@ public class RunManager : NetworkBehaviour
     private void StartVoyageServerRpc()
     {
         RunSnapshot s = run.Value;
-        if (s.State != RunState.AtIsland || s.ActiveContractId < 0) return;
-        s.State = RunState.Sailing;
+        if (s.state != RunState.AtIsland || s.activeContractId < 0) return;
+        s.state = RunState.Sailing;
         run.Value = s;
     }
 
@@ -192,7 +192,7 @@ public class RunManager : NetworkBehaviour
     {
         if (!InSession() || State != RunState.Sailing || !HasContract || CoordinateReached) return;
         if (target.Id != ActiveContract.TargetId) return;
-        ReachCoordinateServerRpc(run.Value.ActiveContractId);
+        ReachCoordinateServerRpc(run.Value.activeContractId);
     }
 
     /// <summary>
@@ -204,8 +204,8 @@ public class RunManager : NetworkBehaviour
     private void ReachCoordinateServerRpc(int contractId)
     {
         RunSnapshot s = run.Value;
-        if (s.State != RunState.Sailing || s.ActiveContractId != contractId || s.CoordinateReached) return;
-        s.CoordinateReached = true;
+        if (s.state != RunState.Sailing || s.activeContractId != contractId || s.coordinateReached) return;
+        s.coordinateReached = true;
         run.Value = s;
         Debug.Log("Target coordinate reached. Head for the destination.");
     }
@@ -219,7 +219,7 @@ public class RunManager : NetworkBehaviour
     {
         if (!InSession() || State != RunState.Sailing || !HasContract || !CoordinateReached) return;
         if (dock.Id != ActiveContract.DestinationDockId) return;
-        ArriveServerRpc(run.Value.ActiveContractId);
+        ArriveServerRpc(run.Value.activeContractId);
     }
 
     /// <summary>
@@ -231,17 +231,17 @@ public class RunManager : NetworkBehaviour
     private void ArriveServerRpc(int contractId)
     {
         RunSnapshot s = run.Value;
-        if (s.State != RunState.Sailing || s.ActiveContractId != contractId || !s.CoordinateReached) return;
+        if (s.state != RunState.Sailing || s.activeContractId != contractId || !s.coordinateReached) return;
 
         ContractDefinition done = Lookup(contractId);
-        s.Money += done.Payout;
-        s.LastCompletedId = contractId;
-        s.ActiveContractId = -1;
-        s.CoordinateReached = false;
-        s.State = RunState.Arrived;
+        s.money += done.Payout;
+        s.lastCompletedId = contractId;
+        s.activeContractId = -1;
+        s.coordinateReached = false;
+        s.state = RunState.Arrived;
         run.Value = s;
 
-        Debug.Log($"Delivered: {done.Name}. +${done.Payout} (total ${s.Money})");
+        Debug.Log($"Delivered: {done.Name}. +${done.Payout} (total ${s.money})");
         ContractCompletedClientRpc(contractId);
     }
 
@@ -271,11 +271,11 @@ public class RunManager : NetworkBehaviour
     private void FailRunServerRpc(string reason)
     {
         RunSnapshot s = run.Value;
-        if (s.State != RunState.Sailing) return;
+        if (s.state != RunState.Sailing) return;
 
-        s.ActiveContractId = -1;
-        s.CoordinateReached = false;
-        s.State = RunState.AtIsland;
+        s.activeContractId = -1;
+        s.coordinateReached = false;
+        s.state = RunState.AtIsland;
         run.Value = s;
 
         Debug.Log($"Run failed: {reason}");
