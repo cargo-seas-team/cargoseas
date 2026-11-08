@@ -448,6 +448,7 @@ GameObject:
   - component: {fileID: 221124843}
   - component: {fileID: 221124845}
   - component: {fileID: 221124842}
+  - component: {fileID: 221124848}
   m_Layer: 0
   m_Name: Boat
   m_TagString: Untagged
@@ -523,6 +524,13 @@ MonoBehaviour:
   obstacleMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  rideWaves: 1
+  sampleLength: 4
+  sampleHalfWidth: 1.5
+  heaveScale: 1
+  pitchScale: 1
+  rollScale: 1
+  maxTilt: 12
   teleportDistance: 3
 --- !u!65 &221124844
 BoxCollider:
@@ -595,7 +603,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   UseUnreliableDeltas: 0
   SyncPositionX: 1
-  SyncPositionY: 1
+  SyncPositionY: 0
   SyncPositionZ: 1
   SyncRotAngleX: 0
   SyncRotAngleY: 1
@@ -612,6 +620,21 @@ MonoBehaviour:
   InLocalSpace: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &221124848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 221124840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd41991a7d389e54fb20e073cc8c8730, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  physicsProfile: {fileID: 11400000, guid: 36682c966527ca843afbba46861824a4, type: 2}
+  boatDriftScale: 1
+  windMassScale: 0.08
 --- !u!1 &497467387
 GameObject:
   m_ObjectHideFlags: 0
