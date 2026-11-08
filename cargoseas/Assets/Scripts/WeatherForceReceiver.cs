@@ -12,6 +12,8 @@ public class WeatherForceReceiver : MonoBehaviour
     [Header("Boat")]
     [Tooltip("Drift speed (m/s) per m/s of wind, before the profile's wind susceptibility.")]
     [SerializeField] private float boatDriftScale = 1f;
+    [Tooltip("Drift speed (m/s) per unit of tornado force, before the profile's tornado susceptibility.")]
+    [SerializeField] private float boatTornadoScale = 1f;
 
     [Header("Rigidbodies")]
     [SerializeField] private float windMassScale = 0.08f;
@@ -39,10 +41,14 @@ public class WeatherForceReceiver : MonoBehaviour
 
     private void Update()
     {
-        if (boat != null || IsHost || Windforce.I == null) return;
+        if (boat == null || !IsHost) return;
 
-        boat.AddDrift(Windforce.I.CurrentWind * WindMult * boatDriftScale);
-        //TODO: Tornado
+        if (Windforce.I != null)
+            boat.AddDrift(Windforce.I.CurrentWind * WindMult * boatDriftScale);
+
+        // The boat stays on the water, so only the sideways part (suction + spin) applies; AddDrift drops Y.
+        if (TornadoHazard.Active != null)
+            boat.AddDrift(TornadoHazard.Active.GetForceAtPosition(transform.position) * TornadoMult * boatTornadoScale);
     }
 
     private void FixedUpdate()
@@ -50,9 +56,9 @@ public class WeatherForceReceiver : MonoBehaviour
         if (rb == null || !IsHost || rb.isKinematic || boat != null) return;
 
         if (Windforce.I != null)
-        {
             rb.AddForce(Windforce.I.GetWindForce(windMassScale) * WindMult, ForceMode.Force);
-        }
-        //TODO: Tornado
+
+        if (TornadoHazard.Active != null)
+            rb.AddForce(TornadoHazard.Active.GetForceAtPosition(rb.position) * TornadoMult, ForceMode.Force);
     }
 }

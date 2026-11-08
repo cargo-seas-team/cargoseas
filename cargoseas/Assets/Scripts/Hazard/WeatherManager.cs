@@ -160,11 +160,6 @@ public class WeatherManager : NetworkBehaviour
         float target = TargetIntensity(newState);
         if (newState == State && Mathf.Approximately(target, weather.Value.to)) return; // already transitioning to this state
 
-        if (State == WeatherState.Tornado && newState != WeatherState.Tornado)
-        {
-            // TODO: Despawn tornado here
-        }
-
         weather.Value = new WeatherTransition
         {
             state = newState,
@@ -175,11 +170,6 @@ public class WeatherManager : NetworkBehaviour
         };
 
         if (WaveManager.I != null) WaveManager.I.SetStormBlend(target);
-
-        if (newState == WeatherState.Tornado)
-        {
-            //TODO: Spawn tornado here
-        }
 
         Debug.Log($"Weather -> {newState} over {duration:0.#}s");
     }
@@ -222,6 +212,8 @@ public class WeatherManager : NetworkBehaviour
         Vector2 dir = UnityEngine.Random.insideUnitCircle.normalized;
         float dist = UnityEngine.Random.Range(lightningMinDistance, Mathf.Max(lightningMinDistance, lightningRadius));
         Vector3 pos = new Vector3(centre.x + dir.x * dist, 0f, centre.z + dir.y * dist);
+
+        pos.y = WaveManager.SampleHeight(pos);
 
         StrikeClientRpc(pos);
     }

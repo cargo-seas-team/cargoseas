@@ -634,6 +634,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   physicsProfile: {fileID: 11400000, guid: 36682c966527ca843afbba46861824a4, type: 2}
   boatDriftScale: 1
+  boatTornadoScale: 1
   windMassScale: 0.08
 --- !u!1 &497467387
 GameObject:
@@ -6122,8 +6123,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   boat: {fileID: 221124843}
   hazards:
-  - {fileID: 656318399}
-  - {fileID: 1748354359}
+  - {fileID: 1268933050}
 --- !u!4 &1264781587
 Transform:
   m_ObjectHideFlags: 0
@@ -6162,6 +6162,179 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
+--- !u!1001 &1268933044
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -105.95806
+      objectReference: {fileID: 0}
+    - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 92.661705
+      objectReference: {fileID: 0}
+    - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -19.223392
+      objectReference: {fileID: 0}
+    - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 663490654033794750, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      propertyPath: m_Name
+      value: Tornado
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 663490654033794751, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+    - {fileID: 6987652245058650939, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 663490654033794750, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1268933046}
+    - targetCorrespondingSourceObject: {fileID: 663490654033794750, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1268933051}
+    - targetCorrespondingSourceObject: {fileID: 663490654033794750, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1268933050}
+  m_SourcePrefab: {fileID: 100100000, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+--- !u!1 &1268933045 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 663490654033794750, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+  m_PrefabInstance: {fileID: 1268933044}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1268933046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1268933045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  GlobalObjectIdHash: 2906537194
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 1
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
+--- !u!198 &1268933047 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 2978641730970494035, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+  m_PrefabInstance: {fileID: 1268933044}
+  m_PrefabAsset: {fileID: 0}
+--- !u!198 &1268933048 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 663490654682170517, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+  m_PrefabInstance: {fileID: 1268933044}
+  m_PrefabAsset: {fileID: 0}
+--- !u!198 &1268933049 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 663490655111090742, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
+  m_PrefabInstance: {fileID: 1268933044}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1268933050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1268933045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60a092cecd490e041a63cd70661e7f2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnDistance: 100
+  driftSpeed: 3
+  directionChangeInterval: 7
+  wanderAngle: 60
+  outerRadius: 60
+  innerRadius: 8
+  suctionForce: 25
+  rotationalForce: 45
+  upliftForce: 15
+  damageRadius: 18
+  damagePerSecond: 6
+  stormFadeIn: 8
+  stormFadeOut: 10
+  funnelParticles: {fileID: 1268933049}
+  debrisParticles: {fileID: 1268933048}
+  splashParticles: {fileID: 1268933047}
+  maxFunnelEmission: 800
+  maxDebrisEmission: 60
+  maxSplashEmission: 200
+--- !u!114 &1268933051
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1268933045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e96cb6065543e43c4a752faaa1468eb1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  UseUnreliableDeltas: 0
+  SyncPositionX: 1
+  SyncPositionY: 0
+  SyncPositionZ: 1
+  SyncRotAngleX: 0
+  SyncRotAngleY: 0
+  SyncRotAngleZ: 0
+  SyncScaleX: 0
+  SyncScaleY: 0
+  SyncScaleZ: 0
+  PositionThreshold: 0.001
+  RotAngleThreshold: 0.01
+  ScaleThreshold: 0.01
+  UseQuaternionSynchronization: 0
+  UseQuaternionCompression: 0
+  UseHalfFloatPrecision: 0
+  InLocalSpace: 0
+  Interpolate: 1
+  SlerpPosition: 0
 --- !u!1 &1496322608
 GameObject:
   m_ObjectHideFlags: 0
@@ -6578,6 +6751,7 @@ SceneRoots:
   - {fileID: 221124841}
   - {fileID: 656318400}
   - {fileID: 1748354358}
+  - {fileID: 1268933044}
   - {fileID: 1264781587}
   - {fileID: 497467389}
   - {fileID: 1628661123}

@@ -214,7 +214,7 @@ public class Boat : NetworkBehaviour
 
         // Move along the flat heading, not transform.forward (which tilts with the waves).
         Vector3 forward = Quaternion.Euler(0f, heading, 0f) * Vector3.forward;
-        Vector3 step = transform.forward * speed * dt;
+        Vector3 step = forward * speed * dt + drift * dt;
         drift = Vector3.zero;
 
         if (IsBlocked(step))
