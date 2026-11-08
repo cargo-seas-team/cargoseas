@@ -12,6 +12,8 @@ public class ContractDefinition : ScriptableObject
 {
     [SerializeField] private string displayName = "Deliver cargo";
     [SerializeField] private int payout = 100;
+    [Tooltip("0 = safe, 1 = deadly. Gates which hazards and ocean events can roll, and how often events fire.")]
+    [SerializeField, Range(0f, 1f)] private float danger = 0.5f;
 
     [Header("Route (ids)")]
     [Tooltip("DockZone id where the voyage starts. If the run fails, players respawn there.")]
@@ -23,6 +25,7 @@ public class ContractDefinition : ScriptableObject
 
     public string Name => displayName;
     public int Payout => payout;
+    public float Danger => danger;
     public string OriginDockId => originDockId;
     public string TargetId => targetId;
     public string DestinationDockId => destinationDockId;

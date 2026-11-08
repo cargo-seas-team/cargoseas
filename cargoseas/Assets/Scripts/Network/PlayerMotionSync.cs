@@ -7,23 +7,23 @@ using UnityEngine;
 /// </summary>
 public struct PlayerPose : INetworkSerializable, IEquatable<PlayerPose>
 {
-    public bool Valid; // false until the owner has written a real value
-    public ulong BoatId; // NetworkObjectId of the boat we're standing on; 0 = not on a boat
-    public Vector3 Position; // boat-local if on a boat, otherwise world
-    public float Yaw; // relative to the boat if on one, otherwise world
+    public bool valid; // false until the owner has written a real value
+    public ulong boatId; // NetworkObjectId of the boat we're standing on; 0 = not on a boat
+    public Vector3 position; // boat-local if on a boat, otherwise world
+    public float yaw; // relative to the boat if on one, otherwise world
 
     public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
     {
-        s.SerializeValue(ref Valid);
-        s.SerializeValue(ref BoatId);
-        s.SerializeValue(ref Position);
-        s.SerializeValue(ref Yaw);
+        s.SerializeValue(ref valid);
+        s.SerializeValue(ref boatId);
+        s.SerializeValue(ref position);
+        s.SerializeValue(ref yaw);
     }
 
     public bool Equals(PlayerPose o) =>
-        Valid == o.Valid && BoatId == o.BoatId && Position == o.Position && Yaw == o.Yaw;
+        valid == o.valid && boatId == o.boatId && position == o.position && yaw == o.yaw;
     public override bool Equals(object obj) => obj is PlayerPose o && Equals(o);
-    public override int GetHashCode() => HashCode.Combine(Valid, BoatId, Position, Yaw);
+    public override int GetHashCode() => HashCode.Combine(valid, boatId, position, yaw);
 }
 
 /// <summary>
@@ -77,27 +77,27 @@ public class PlayerMotionSync : NetworkBehaviour
     /// </summary>
     private void Send()
     {
-        var p = new PlayerPose { Valid = true };
+        var p = new PlayerPose { valid = true };
 
         Boat boat = Boat.FindCarrying(cc);
         if (boat != null && boat.IsSpawned)
         {
             Transform b = boat.transform;
-            p.BoatId = boat.NetworkObjectId;
-            p.Position = b.InverseTransformPoint(transform.position);
-            p.Yaw = Mathf.DeltaAngle(b.eulerAngles.y, transform.eulerAngles.y);
+            p.boatId = boat.NetworkObjectId;
+            p.position = b.InverseTransformPoint(transform.position);
+            p.yaw = Mathf.DeltaAngle(b.eulerAngles.y, transform.eulerAngles.y);
         }
         else
         {
-            p.Position = transform.position;
-            p.Yaw = transform.eulerAngles.y;
+            p.position = transform.position;
+            p.yaw = transform.eulerAngles.y;
         }
 
         PlayerPose old = pose.Value;
-        bool changed = !old.Valid
-            || old.BoatId != p.BoatId
-            || (old.Position - p.Position).sqrMagnitude > sendPositionThreshold * sendPositionThreshold
-            || Mathf.Abs(Mathf.DeltaAngle(old.Yaw, p.Yaw)) > sendYawThreshold;
+        bool changed = !old.valid
+            || old.boatId != p.boatId
+            || (old.position - p.position).sqrMagnitude > sendPositionThreshold * sendPositionThreshold
+            || Mathf.Abs(Mathf.DeltaAngle(old.yaw, p.yaw)) > sendYawThreshold;
 
         if (changed) pose.Value = p; // sent on the next network tick
     }
@@ -108,10 +108,10 @@ public class PlayerMotionSync : NetworkBehaviour
     private void Apply()
     {
         PlayerPose p = pose.Value;
-        if (!p.Valid) return; // owner hasn't sent anything yet
+        if (!p.valid) return; // owner hasn't sent anything yet
 
-        Transform boat = ResolveBoat(p.BoatId);
-        ulong boatId = boat != null ? p.BoatId : 0;
+        Transform boat = ResolveBoat(p.boatId);
+        ulong boatId = boat != null ? p.boatId : 0;
 
         if (!initialized)
         {
@@ -135,7 +135,7 @@ public class PlayerMotionSync : NetworkBehaviour
             }
         }
 
-        if ((smoothedPos - p.Position).sqrMagnitude > snapDistance * snapDistance)
+        if ((smoothedPos - p.position).sqrMagnitude > snapDistance * snapDistance)
         {
             Snap(p, boat, boatId); // teleport (respawn, man overboard...)
             return;
@@ -143,8 +143,8 @@ public class PlayerMotionSync : NetworkBehaviour
 
         // Frame-rate independent exponential smoothing.
         float t = 1f - Mathf.Exp(-smoothing * Time.deltaTime);
-        smoothedPos = Vector3.Lerp(smoothedPos, p.Position, t);
-        smoothedYaw = Mathf.LerpAngle(smoothedYaw, p.Yaw, t);
+        smoothedPos = Vector3.Lerp(smoothedPos, p.position, t);
+        smoothedYaw = Mathf.LerpAngle(smoothedYaw, p.yaw, t);
         Place(boat);
     }
 
@@ -157,8 +157,8 @@ public class PlayerMotionSync : NetworkBehaviour
     private void Snap(PlayerPose p, Transform boat, ulong boatId)
     {
         frameBoatId = boatId;
-        smoothedPos = p.Position;
-        smoothedYaw = p.Yaw;
+        smoothedPos = p.position;
+        smoothedYaw = p.yaw;
         initialized = true;
         Place(boat);
     }

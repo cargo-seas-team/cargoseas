@@ -4,16 +4,21 @@ using Unity.Netcode.Components;
 using UnityEngine;
 
 /// <summary>
-/// MVP boat: kinematic, flat-water movement. No buoyancy yet.
+/// Kinematic boat that rides the waves.
 ///
-/// Networking: the HOST simulates the boat (speed, turning, collision probe). Everyone else sees it
-/// through a NetworkTransform. The driver's input arrives via BoatHelm -> SetInput on the host.
+/// Networking: the HOST simulates where the boat is on the map (speed, heading, drift, collision
+/// probe). The NetworkTransform syncs only X/Z position and heading (Y rotation). The wave motion
+/// (height, pitch, roll) is not synced: every machine works it out locally from WaveManager, the same
+/// way it draws the water, so the hull always matches that machine's waves with no network lag.
+/// The driver's input arrives via BoatHelm -> SetInput on the host.
+///
+/// Outside pushes (wind now, tornado later) come in through AddDrift() on the host.
 ///
 /// Riders: on EVERY machine, any local CharacterController standing inside the deck trigger is
 /// carried by however much the boat moved since last frame, no matter who moved it
 /// (the host's simulation or the NetworkTransform on a client).
 /// </summary>
-[DefaultExecutionOrder(-100)] // move the boat before the player moves themselves
+[DefaultExecutionOrder(-100)]
 [RequireComponent(typeof(Rigidbody))]
 public class Boat : NetworkBehaviour
 {
@@ -36,6 +41,19 @@ public class Boat : NetworkBehaviour
     [SerializeField] private float probeHeight = 1.75f;
     [SerializeField] private LayerMask obstacleMask = ~0;
 
+    [Header("Waves")]
+    [SerializeField] private bool rideWaves = true;
+    [Tooltip("Distance from the pivot to the bow/stern wave samples (sets how much it pitches).")]
+    [SerializeField] private float sampleLength = 4f;
+    [Tooltip("Distance from the pivot to the port/starboard wave samples (sets how much it rolls).")]
+    [SerializeField] private float sampleHalfWidth = 1.5f;
+    [Tooltip("1 = rises and falls exactly with the water.")]
+    [SerializeField] private float heaveScale = 1f;
+    [SerializeField] private float pitchScale = 1f;
+    [SerializeField] private float rollScale = 1f;
+    [Tooltip("Max pitch/roll in degrees. Keeps the deck walkable even in a rogue wave.")]
+    [SerializeField] private float maxTilt = 12f;
+
     [Header("Riders")]
     [Tooltip("If the boat jumps further than this in one frame it was a teleport (run reset), so riders aren't dragged along.")]
     [SerializeField] private float teleportDistance = 3f;
@@ -48,6 +66,9 @@ public class Boat : NetworkBehaviour
     private float speed;
     private float throttle; // -1..1
     private float steer; // -1..1
+    private float heading; // degrees; the boat's yaw without wave tilt (host)
+    private float baseY; // pivot height on flat water = the boat's Y in the scene
+    private Vector3 drift; // m/s, summed from AddDrift calls this frame (host)
 
     private NetworkTransform netTransform;
     private Collider deckTrigger;
@@ -91,14 +112,19 @@ public class Boat : NetworkBehaviour
     private void Awake()
     {
         netTransform = GetComponent<NetworkTransform>();
-        foreach(Collider c in GetComponentsInChildren<Collider>())
+        foreach (Collider c in GetComponentsInChildren<Collider>())
         {
-            if (c.isTrigger) deckTrigger = c;
-            break;
+            if (c.isTrigger)
+            {
+                deckTrigger = c;
+                break;
+            }
         }
         if (deckTrigger == null) Debug.LogError("Boat: needs a trigger collider on the root for the deck area.");
         lastPos = transform.position;
         lastRot = transform.rotation;
+        baseY = transform.position.y;
+        heading = transform.eulerAngles.y;
     }
 
     /// <summary>
@@ -114,6 +140,18 @@ public class Boat : NetworkBehaviour
     }
 
     /// <summary>
+    /// Called by WeatherForceReceiver on the host to add a drift velocity to the boat. 
+    /// The drift is summed each frame and applied in Simulate().
+    /// </summary>
+    /// <param name="velocity"> Drift velocity to add in m/s. </param>
+    public void AddDrift(Vector3 velocity)
+    {
+        if (!IsServer) return; // only the host simulates the boat
+        drift.x += velocity.x;
+        drift.z += velocity.z;
+    }
+
+    /// <summary>
     /// Called by RunReset when the run is reset. Teleports the boat to a new position and rotation,
     /// </summary>
     /// <param name="position"> Position to teleport the boat to. </param>
@@ -124,9 +162,13 @@ public class Boat : NetworkBehaviour
         speed = 0f;
         throttle = 0f;
         steer = 0f;
+        drift = Vector3.zero;
         netSpeed.Value = 0f;
+        heading = rotation.eulerAngles.y;
+        position.y = baseY; // keep the boat at its original height on flat water
+        rotation = Quaternion.Euler(0f, heading, 0f); // the wave tilt is added back next frame
 
-        if(netTransform != null && IsSpawned) netTransform.Teleport(position, rotation, transform.localScale);
+        if (netTransform != null && IsSpawned) netTransform.Teleport(position, rotation, transform.localScale);
         else transform.SetPositionAndRotation(position, rotation);
         Physics.SyncTransforms();
 
@@ -148,6 +190,7 @@ public class Boat : NetworkBehaviour
     {
         // Clients: the NetworkTransform moved the boat at some point this frame; catch up here.
         // (On the host this finds no movement left and does nothing.)
+        if (!IsServer) ApplyPose(transform.position, transform.eulerAngles.y);
         CarryRiders();
     }
 
@@ -169,19 +212,57 @@ public class Boat : NetworkBehaviour
         float direction = speed < -0.01f ? -1f : 1f;
         float yaw = steer * rateNow * direction * dt;
 
-        Vector3 step = transform.forward * speed * dt;
-        if(IsBlocked(step))
+        // Move along the flat heading, not transform.forward (which tilts with the waves).
+        Vector3 forward = Quaternion.Euler(0f, heading, 0f) * Vector3.forward;
+        Vector3 step = forward * speed * dt + drift * dt;
+        drift = Vector3.zero;
+
+        if (IsBlocked(step))
         {
             speed = 0f; // stop the boat if it hit something
             step = Vector3.zero;
             yaw = 0f; // don't turn if we hit something
         }
 
-        transform.SetPositionAndRotation(transform.position + step, transform.rotation * Quaternion.Euler(0f, yaw, 0f));
+        heading = Mathf.Repeat(heading + yaw, 360f);
+        ApplyPose(transform.position + step, heading);
 
         // Only send speed when it changes noticeably, not every frame.
         if (Mathf.Abs(netSpeed.Value - speed) > 0.05f || (speed == 0f && netSpeed.Value != 0f))
             netSpeed.Value = speed;
+    }
+
+    /// <summary>
+    /// Applies the boat's position and rotation based on the given planar position and heading, 
+    /// taking into account wave motion if enabled. Only runs on the host.
+    /// </summary>
+    /// <param name="planar">The planar position of the boat.</param>
+    /// <param name="headingDeg">The heading of the boat in degrees.</param>
+    private void ApplyPose(Vector3 planar, float headingDeg)
+    {
+        Quaternion yawRot = Quaternion.Euler(0f, headingDeg, 0f);
+
+        if (!rideWaves || WaveManager.I == null)
+        {
+            transform.SetPositionAndRotation(new Vector3(planar.x, baseY, planar.z), yawRot);
+            return;
+        }
+
+        Vector3 foward = yawRot * Vector3.forward * sampleLength;
+        Vector3 right = yawRot * Vector3.right * sampleHalfWidth;
+        WaveManager wm = WaveManager.I;
+        float bow = wm.GetWaveHeight(planar.x + foward.x, planar.z + foward.z);
+        float stern = wm.GetWaveHeight(planar.x - foward.x, planar.z - foward.z);
+        float starboard = wm.GetWaveHeight(planar.x + right.x, planar.z + right.z);
+        float port = wm.GetWaveHeight(planar.x - right.x, planar.z - right.z);
+
+        float height = (bow + stern + starboard + port) * 0.25f * heaveScale;
+        float pitch = -Mathf.Atan2(bow - stern, 2f * sampleLength) * Mathf.Rad2Deg * pitchScale;
+        float roll = Mathf.Atan2(starboard - port, 2f * sampleHalfWidth) * Mathf.Rad2Deg * rollScale;
+        pitch = Mathf.Clamp(pitch, -maxTilt, maxTilt);
+        roll = Mathf.Clamp(roll, -maxTilt, maxTilt);
+
+        transform.SetPositionAndRotation(new Vector3(planar.x, baseY + height, planar.z), Quaternion.Euler(pitch, headingDeg, roll));
     }
 
     /// <summary>
@@ -227,7 +308,7 @@ public class Boat : NetworkBehaviour
         else if (riders.Count > 0)
         {
             Quaternion inverseOld = Quaternion.Inverse(lastRot);
-            float yaw = (rot * inverseOld).eulerAngles.y;
+            float yaw = Mathf.DeltaAngle(lastRot.eulerAngles.y, rot.eulerAngles.y); // how much the boat rotated this frame
 
             riderBuffer.Clear();
             riderBuffer.AddRange(riders); // copy to avoid modifying the collection while iterating
