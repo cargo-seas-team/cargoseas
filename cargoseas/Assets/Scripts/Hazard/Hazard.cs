@@ -1,4 +1,5 @@
 using Unity.Netcode;
+using UnityEngine;
 
 /// <summary>
 /// Base class for anything the HazardDirector can roll for a voyage.
@@ -9,6 +10,15 @@ using Unity.Netcode;
 /// </summary>
 public abstract class Hazard : NetworkBehaviour
 {
+    [Header("Selection")]
+    [Tooltip("Relative chance of being picked for a voyage. Higher = more common.")]
+    [SerializeField, Min(0f)] private float weight = 1f;
+    [Tooltip("Only rolls on contracts whose danger is at or above this.")]
+    [SerializeField, Range(0f, 1f)] private float minDangerLevel = 0f;
+
+    public float Weight => weight;
+    public float MinDangerLevel => minDangerLevel;
+
     public abstract string DisplayName { get; }
 
     /// <summary>

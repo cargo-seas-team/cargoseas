@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "WeatherPhysicsProfile", menuName = "ScriptableObjects/Weather/WeatherPhysicsProfile")]
+[CreateAssetMenu(fileName = "WeatherPhysicsProfile", menuName = "Weather Physics Profile")]
 public class WeatherPhysicsProfile : ScriptableObject
 {
     [Range(0f, 1f)]

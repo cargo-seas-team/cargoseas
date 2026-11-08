@@ -166,7 +166,7 @@ Transform:
   m_GameObject: {fileID: 15926997}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 717.1305, y: -5.669049, z: 201.13982}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -662,7 +662,7 @@ Transform:
   m_GameObject: {fileID: 497467387}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.177359, y: 15.429732, z: -23.940636}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -713,6 +713,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 355d16b22a990c841ae2d83fc0af404b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  weight: 1
+  minDangerLevel: 0
   visual: {fileID: 924828780}
   circleRadius: 14
   circleSpeed: 6
@@ -916,7 +918,7 @@ Transform:
   m_GameObject: {fileID: 806577968}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -9.22563, y: 16.728771, z: -21.664207}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5813,7 +5815,7 @@ Transform:
   m_GameObject: {fileID: 917002003}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -16.362402, y: 16.579016, z: -23.371119}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5969,7 +5971,7 @@ Transform:
   m_GameObject: {fileID: 1036680033}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -16.362402, y: 16.579016, z: -23.371119}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6124,6 +6126,16 @@ MonoBehaviour:
   boat: {fileID: 221124843}
   hazards:
   - {fileID: 1268933050}
+  - {fileID: 1748354359}
+  - {fileID: 656318399}
+  possibleEvents:
+  - {fileID: 11400000, guid: 60cd78c74ee79ad4584d5d124c082edf, type: 2}
+  - {fileID: 11400000, guid: 9ec95e68f2c301045a7e1578341339f0, type: 2}
+  firstEventDelay: 20
+  minTimeBetweenEvents: 30
+  maxTimeBetweenEvents: 90
+  eventJitter: 10
+  fallbackDanger: 0.5
 --- !u!4 &1264781587
 Transform:
   m_ObjectHideFlags: 0
@@ -6133,7 +6145,7 @@ Transform:
   m_GameObject: {fileID: 1264781585}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 862.10364, y: -396.04016, z: 63.41749}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6172,15 +6184,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -105.95806
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 92.661705
+      value: 150
       objectReference: {fileID: 0}
     - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -19.223392
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 663490654033794744, guid: f03ea3e697b62b4498a0640bc182aee4, type: 3}
       propertyPath: m_LocalRotation.w
@@ -6285,6 +6297,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60a092cecd490e041a63cd70661e7f2d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  weight: 1
+  minDangerLevel: 0
   spawnDistance: 100
   driftSpeed: 3
   directionChangeInterval: 7
@@ -6318,7 +6332,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   UseUnreliableDeltas: 0
   SyncPositionX: 1
-  SyncPositionY: 0
+  SyncPositionY: 1
   SyncPositionZ: 1
   SyncRotAngleX: 0
   SyncRotAngleY: 0
@@ -6705,6 +6719,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea80b36738b326440a3c68b1000b65c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  weight: 1
+  minDangerLevel: 0
   strikeInterval: {x: 4, y: 8}
   warningTime: 1.5
   strikeRadius: 1.5
