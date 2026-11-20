@@ -32,6 +32,8 @@ public class HazardDirector : NetworkBehaviour
     [SerializeField] private float eventJitter = 10f;
     [Tooltip("Danger used when there's no contract (e.g. testing).")]
     [SerializeField, Range(0f, 1f)] private float fallbackDanger = 0.5f;
+    [Tooltip("How long the sky takes to clear after a voyage ends (arrived or failed). Purely visual: wind stops pushing the boat immediately.")]
+    [SerializeField] private float calmAfterVoyageTime = 5f;
 
     private readonly NetworkVariable<int> activeIndex = new NetworkVariable<int>(-1);
 
@@ -103,6 +105,8 @@ public class HazardDirector : NetworkBehaviour
         {
             StopEvents();
             activeIndex.Value = -1;
+            if (WeatherManager.I != null) WeatherManager.I.TransitionToWeather(WeatherState.Calm, calmAfterVoyageTime);
+            if (WaveManager.I != null) WaveManager.I.ResetWaves();
         }
     }
 
@@ -227,14 +231,11 @@ public class HazardDirector : NetworkBehaviour
     {
         if (!IsServer) return;
 
-        bool hadRunning = runningEvents.Count > 0;
         if (eventLoop != null) StopCoroutine(eventLoop);
         eventLoop = null;
         foreach (Coroutine c in runningEvents)
             if (c != null) StopCoroutine(c);
         runningEvents.Clear();
-
-        if (hadRunning && WeatherManager.I != null) WeatherManager.I.TransitionToWeather(WeatherState.Calm, 10f);
     }
 
     // Replaces the old E hotkey (E is interact now). Right-click the component header while hosting.

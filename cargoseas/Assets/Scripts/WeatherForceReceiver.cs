@@ -43,6 +43,8 @@ public class WeatherForceReceiver : MonoBehaviour
     {
         if (boat == null || !IsHost) return;
 
+        if (RunManager.I != null && RunManager.I.State != RunState.Sailing) return;
+
         if (Windforce.I != null)
             boat.AddDrift(Windforce.I.CurrentWind * WindMult * boatDriftScale);
 
