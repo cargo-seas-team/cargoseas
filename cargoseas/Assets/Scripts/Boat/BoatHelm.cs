@@ -95,7 +95,9 @@ public class BoatHelm : NetworkBehaviour, IInteractable
 
         driverId.Value = rpcParams.Receive.SenderClientId;
         boat.SetInput(0f, 0f); // reset input when a new driver takes the helm
-        RunManager.I?.StartVoyage(); // starting the voyage is idempotent, so it's safe to call every time someone takes the helm
+        // Taking the helm in port sets sail. Both calls ignore repeats, so it's safe on every take.
+        if (VoyageDirector.I != null) VoyageDirector.I.RequestDeparture(); // fade + scene change, then the voyage starts
+        else RunManager.I?.StartVoyage(); // single-scene setup (e.g. the MVP scene)
     }
 
     /// <summary>

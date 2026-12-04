@@ -71,6 +71,8 @@ public class RunManager : NetworkBehaviour
     public event Action<string> OnRunFailed;
     /// <summary>Fired when a contract is delivered, just before the state becomes Arrived.</summary>
     public event Action<ContractDefinition> OnContractCompleted;
+    /// <summary>Fired on every machine when the boat reaches the active contract's target coordinate while sailing.</summary>
+    public event Action OnCoordinateReached;
 
     private void Awake()
     {
@@ -115,6 +117,11 @@ public class RunManager : NetworkBehaviour
         {
             Debug.Log($"RunState: {previous.state} -> {current.state}");
             OnStateChanged?.Invoke(current.state);
+        }
+
+        if(!previous.coordinateReached && current.coordinateReached && current.state == RunState.Sailing)
+        {
+            OnCoordinateReached?.Invoke();
         }
     }
 
@@ -175,7 +182,17 @@ public class RunManager : NetworkBehaviour
     /// Only starts a voyage if a contract is active.
     /// </summary>
     [ServerRpc(RequireOwnership = false)]
-    private void StartVoyageServerRpc()
+    private void StartVoyageServerRpc() => ServerStartVoyage();
+
+    /// <summary>
+    /// Called by the boat when the player starts sailing.
+    /// </summary>
+    public void BeginVoyage()
+    {
+        if (IsServer && IsSpawned) ServerStartVoyage();
+    }
+
+    private void ServerStartVoyage()
     {
         RunSnapshot s = run.Value;
         if (s.state != RunState.AtIsland || s.activeContractId < 0) return;
@@ -228,7 +245,17 @@ public class RunManager : NetworkBehaviour
     /// </summary>
     /// <param name="contractId">= The id of the contract whose destination was arrived at. </param>
     [ServerRpc(RequireOwnership = false)]
-    private void ArriveServerRpc(int contractId)
+    private void ArriveServerRpc(int contractId) => ServerArrive(contractId);
+
+    /// <summary>
+    /// Called by the boat when the player delivers the cargo.
+    /// </summary>
+    public void CompleteDelivery()
+    {
+        if (IsServer && IsSpawned) ServerArrive(run.Value.activeContractId);
+    }
+
+    private void ServerArrive(int contractId)
     {
         RunSnapshot s = run.Value;
         if (s.state != RunState.Sailing || s.activeContractId != contractId || !s.coordinateReached) return;

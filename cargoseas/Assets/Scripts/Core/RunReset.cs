@@ -93,6 +93,15 @@ public class RunReset : MonoBehaviour
 
     private void HandleRunFailed(string reason)
     {
+        if (VoyageDirector.I != null)
+        {
+            // The VoyageDirector fades out and brings the ship and crew back to port itself.
+            if (helm != null) helm.ForceRelease();
+            boat.GetComponent<BoatHealth>()?.Repair();
+            Show($"Run failed: {reason}. Take a new contract.", 4f);
+            return;
+        }
+
         helm?.ForceRelease();
         boat.ResetTo(voyageBoatPos, voyageBoatRot);
         boat.GetComponent<BoatHealth>()?.Repair();
@@ -106,10 +115,25 @@ public class RunReset : MonoBehaviour
         if (player.transform.position.y > fallHeight) return;
 
         bool sailing = RunManager.I != null && RunManager.I.State == RunState.Sailing;
-        if (sailing && deckRespawn != null)
+        // With separate scenes, only the island the ship is at is loaded, so "safe" is that island's
+        // respawn. At sea (or mid scene change) there's no island: back onto the deck.
+        VoyageDirector director = VoyageDirector.I;
+        Transform island = null;
+        if (director != null && !director.AtSea)
+        {
+            DockZone dock = DockZone.Find(director.CurrentDockId);
+            if (dock != null) island = dock.RespawnPoint;
+        }
+        bool noIsland = director != null && island == null;
+
+        if ((sailing || noIsland) && deckRespawn != null)
         {
             player.Teleport(deckRespawn.position, deckRespawn.rotation);
-            Show("Man overboard! You climbed back aboard.", 2.5f);
+            if (sailing) Show("Man overboard! You climbed back aboard.", 2.5f);
+        }
+        else if (island != null)
+        {
+            player.Teleport(island.position, island.rotation);
         }
         else
         {

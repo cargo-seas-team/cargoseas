@@ -20,7 +20,7 @@ using UnityEngine.SceneManagement;
 public class SessionWorld : MonoBehaviour
 {
     [Tooltip("Scenes loaded on top of Core, in order. Each must be in Build Settings.")]
-    [SerializeField] private string[] contentScenes = { "Island_Start", "Ocean_Route", "Island_End" };
+    [SerializeField] private string[] contentScenes = { "Island_Start" }; // the ocean and other islands are loaded by the VoyageDirector
     [SerializeField] private NetworkObject playerPrefab;
 
     private NetworkManager nm;
@@ -114,7 +114,9 @@ public class SessionWorld : MonoBehaviour
         if (playerPrefab == null) return;
         if (!nm.ConnectedClients.TryGetValue(clientId, out NetworkClient client) || client.PlayerObject != null) return;
 
-        Transform p = PlayerSpawnPoints.I != null ? PlayerSpawnPoints.I.Get(clientId) : null;
+        // Spawn points live on the start island. If the crew is elsewhere (joined mid-voyage), spawn on deck.
+        Transform p = PlayerSpawnPoints.I != null ? PlayerSpawnPoints.I.Get(clientId)
+            : VoyageDirector.I != null ? VoyageDirector.I.DeckSpot(clientId) : null;
         NetworkObject player = p != null
             ? Instantiate(playerPrefab, p.position, p.rotation)
             : Instantiate(playerPrefab);

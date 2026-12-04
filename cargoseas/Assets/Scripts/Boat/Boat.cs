@@ -178,6 +178,28 @@ public class Boat : NetworkBehaviour
         lastRot = transform.rotation;
     }
 
+    /// <summary>
+    /// Called by VoyageDirector when the voyage starts. Teleports the boat to a new position and rotation,
+    /// </summary>
+    /// <param name="position"> Position to teleport the boat to. </param>
+    /// <param name="rotation"> Rotation to teleport the boat to. </param>
+    public void Transport(Vector3 position, Quaternion rotation)
+    {
+        if(!IsServer) return; // only the host simulates the boat
+        speed = 0f;
+        throttle = 0f;
+        steer = 0f;
+        drift = Vector3.zero;
+        netSpeed.Value = 0f;
+        heading = rotation.eulerAngles.y;
+        position.y = baseY;
+        rotation = Quaternion.Euler(0f, heading, 0f);
+
+        if(netTransform != null && IsSpawned) netTransform.Teleport(position, rotation, transform.localScale);
+        else transform.SetPositionAndRotation(position, rotation);
+        Physics.SyncTransforms();
+    }
+
     private void Update()
     {
         if (IsServer) Simulate(Time.deltaTime);
@@ -301,11 +323,7 @@ public class Boat : NetworkBehaviour
         Physics.SyncTransforms(); // make the hull collider's new position visible to the CharacterController this frame
 
         bool teleported = Vector3.Distance(pos, lastPos) > teleportDistance || Quaternion.Angle(rot, lastRot) > 30f;
-        if (teleported)
-        {
-            riders.Clear(); // don't drag riders along if the boat teleported
-        }
-        else if (riders.Count > 0)
+        if (riders.Count > 0)
         {
             Quaternion inverseOld = Quaternion.Inverse(lastRot);
             float yaw = Mathf.DeltaAngle(lastRot.eulerAngles.y, rot.eulerAngles.y); // how much the boat rotated this frame
@@ -325,7 +343,16 @@ public class Boat : NetworkBehaviour
                 Vector3 localOffset = inverseOld * (t.position - lastPos); // convert to local space of the boat's last position/rotation
                 Vector3 newWorldPos = pos + rot * localOffset; // convert back to world space of the boat's current position/rotation
 
-                cc.Move(newWorldPos - t.position); // move the rider by the difference between their new and old world positions
+                if (teleported)
+                {
+                    cc.enabled = false; // disable the CharacterController so we can teleport it without hitting the hull
+                    t.position = newWorldPos; // teleport the rider to the new world position
+                    cc.enabled = true; // re-enable the CharacterController so it can collide with the hull again
+                }
+                else
+                {
+                    cc.Move(newWorldPos - t.position); // move the rider by the difference between their new and old world positions
+                }
                 if (yaw != 0f) t.Rotate(0f, yaw, 0f, Space.World); // rotate the rider by the same amount the boat rotated
             }
         }
