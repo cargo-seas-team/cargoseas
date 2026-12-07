@@ -185,7 +185,7 @@ public class RunManager : NetworkBehaviour
     private void StartVoyageServerRpc() => ServerStartVoyage();
 
     /// <summary>
-    /// Called by the boat when the player starts sailing.
+    /// Called by VoyageDirector when the player starts sailing.
     /// </summary>
     public void BeginVoyage()
     {
@@ -248,7 +248,7 @@ public class RunManager : NetworkBehaviour
     private void ArriveServerRpc(int contractId) => ServerArrive(contractId);
 
     /// <summary>
-    /// Called by the boat when the player delivers the cargo.
+    /// Called by VoyageDirector when the player delivers the cargo.
     /// </summary>
     public void CompleteDelivery()
     {

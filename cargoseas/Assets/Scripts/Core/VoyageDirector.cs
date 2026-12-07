@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -242,7 +241,7 @@ public class VoyageDirector : NetworkBehaviour
     /// </summary>
     /// <param name="dockId"> The dock id to look up.</param>
     /// <returns> The scene name for the dock id, or null if not found.</returns>
-    private String SceneFor(string dockId)
+    private string SceneFor(string dockId)
     {
         foreach (Port port in ports)
         {
@@ -269,7 +268,7 @@ public class VoyageDirector : NetworkBehaviour
     }
 
     /// <summary>
-    /// Swaps two scenes through NGO, waiting for the first to unload and the second to load. Does nothing if the "from" scene is empty.
+    /// Swaps two scenes through NGO. Does nothing if the "from" scene is empty.
     /// </summary>
     /// <param name="from"> The name of the scene to unload.</param>
     /// <param name="to"> The name of the scene to load.</param>
@@ -359,7 +358,7 @@ public class VoyageDirector : NetworkBehaviour
     private IEnumerator FadeOut(string text)
     {
         FadeClientRpc(true, fadeOutTime, text);
-        yield return new WaitForSeconds(fadeOutTime + 0.25f);
+        yield return new WaitForSeconds(fadeOutTime + 0.25f); // wait a bit longer so the caption is visible before the scene swap
     }
 
     /// <summary>
@@ -368,7 +367,7 @@ public class VoyageDirector : NetworkBehaviour
     /// <returns> IEnumerator for the fade.</returns>
     private IEnumerator FadeIn()
     {
-        FadeClientRpc(false, fadeInTime, "");
+        FadeClientRpc(false, fadeInTime, ""); // NGO can't send a null string in an RPC.
         yield return new WaitForSeconds(fadeInTime);
     }
 
@@ -386,14 +385,14 @@ public class VoyageDirector : NetworkBehaviour
         if(toBlack)
         {
             caption = text;
-            GatherLocalPLayer();
+            GatherLocalPlayer();
         }
     }
 
     /// <summary>
     /// Gathers the local player and puts them on deck if they are not already on board.
     /// </summary>
-    private void GatherLocalPLayer()
+    private void GatherLocalPlayer()
     {
         PlayerController player = PlayerController.Local;
         if (player == null || boat == null) return;

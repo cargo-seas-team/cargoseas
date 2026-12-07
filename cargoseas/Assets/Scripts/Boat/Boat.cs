@@ -55,7 +55,7 @@ public class Boat : NetworkBehaviour
     [SerializeField] private float maxTilt = 12f;
 
     [Header("Riders")]
-    [Tooltip("If the boat jumps further than this in one frame it was a teleport (run reset), so riders aren't dragged along.")]
+    [Tooltip("If the boat jumps further than this in one frame it was a teleport (run reset), so riders are dragged along.")]
     [SerializeField] private float teleportDistance = 3f;
 
     private readonly NetworkVariable<float> netSpeed = new NetworkVariable<float>(0f);
@@ -179,7 +179,7 @@ public class Boat : NetworkBehaviour
     }
 
     /// <summary>
-    /// Called by VoyageDirector when the voyage starts. Teleports the boat to a new position and rotation,
+    /// Called by VoyageDirector. Teleports the boat to a new position and rotation,
     /// </summary>
     /// <param name="position"> Position to teleport the boat to. </param>
     /// <param name="rotation"> Rotation to teleport the boat to. </param>
