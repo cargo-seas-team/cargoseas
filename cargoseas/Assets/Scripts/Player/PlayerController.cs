@@ -118,13 +118,30 @@ public class PlayerController : MonoBehaviour
         grounded = (flags & CollisionFlags.Below) != 0;
     }
 
-    /// <summary>Freeze movement (not look) for a few seconds.</summary>
+    /// <summary>
+    /// Stuns the player for a number of seconds, preventing movement and jumping. Mouse look still works.
+    /// </summary>
+    /// <param name="seconds"> The number of seconds to stun the player for. If the player is already stunned, this will extend the stun duration if it's longer than the current stun.</param>
     public void Stun(float seconds)
     {
         stunnedUntil = Mathf.Max(stunnedUntil, Time.time + seconds);
     }
 
-    /// <summary>Instantly move the player. Use this instead of setting transform.position directly.</summary>
+    /// <summary>
+    /// Move the player to a position and hold them there for one frame. Use this instead of setting transform.position directly.
+    /// </summary>
+    /// <param name="position"> The position to hold the player at.</param>
+    public void HoldAt(Vector3 position)
+    {
+        controller.Move(position - transform.position);
+        verticalVelocity = 0f;
+    }
+
+    /// <summary>
+    /// Move the player to a position and rotation, and reset their vertical velocity. Use this instead of setting transform.position directly.
+    /// </summary>
+    /// <param name="position"> The position to teleport the player to.</param>
+    /// <param name="rotation"> The rotation to set the player to. Only the Y axis is used; X and Z are ignored.</param>
     public void Teleport(Vector3 position, Quaternion rotation)
     {
         controller.enabled = false; // CharacterController ignores transform changes while enabled

@@ -41,8 +41,20 @@ public class GreyboxShipBuilder : ScriptableWizard
     [Tooltip("Container slots along the ship.")]
     public int containerBays = 4;
 
+    [Header("Gangway (starboard side, shown only in port)")]
+    public bool gangway = true;
+    [Tooltip("Height of the dock top above the waterline, where the gangway lands.")]
+    public float dockHeight = 2f;
+    [Tooltip("Where along the ship the gangway is (0 = middle, + toward the bow).")]
+    public float gangwayZ = 0f;
+    public float gangwayWidth = 3f;
+    [Tooltip("Keep under 45 (CharacterController slope limit).")]
+    [Range(10f, 40f)] public float gangwayAngle = 30f;
+
     [Header("Other")]
     public float railHeight = 1.1f;
+    [Tooltip("Remove trigger colliders on the Boat root (the old deck trigger). The Boat would use one of those instead of Greybox/DeckTrigger.")]
+    public bool removeOldDeckTrigger = true;
     [Tooltip("Also set Boat's collision/wave/turning numbers for this size.")]
     public bool retuneBoat = true;
 
@@ -116,8 +128,21 @@ public class GreyboxShipBuilder : ScriptableWizard
         // Railings (keep people aboard in normal sailing)
         Transform rails = Group("Rails", ship.transform);
         float railY = freeboard + railHeight * 0.5f;
-        Box("Rail_Starboard", rails, new Vector3(halfB - 0.1f, railY, (bowStart - halfL) * 0.5f),
-            new Vector3(0.2f, railHeight, bowStart + halfL), railMat);
+        if (gangway)
+        {
+            // Starboard rail in two pieces, with a gap where the gangway meets the deck
+            float gapBack = gangwayZ - gangwayWidth * 0.5f - 0.5f;
+            float gapFront = gangwayZ + gangwayWidth * 0.5f + 0.5f;
+            Box("Rail_Starboard_Aft", rails, new Vector3(halfB - 0.1f, railY, (-halfL + gapBack) * 0.5f),
+                new Vector3(0.2f, railHeight, gapBack + halfL), railMat);
+            Box("Rail_Starboard_Fore", rails, new Vector3(halfB - 0.1f, railY, (gapFront + bowStart) * 0.5f),
+                new Vector3(0.2f, railHeight, bowStart - gapFront), railMat);
+        }
+        else
+        {
+            Box("Rail_Starboard", rails, new Vector3(halfB - 0.1f, railY, (bowStart - halfL) * 0.5f),
+                new Vector3(0.2f, railHeight, bowStart + halfL), railMat);
+        }
         Box("Rail_Port", rails, new Vector3(-halfB + 0.1f, railY, (bowStart - halfL) * 0.5f),
             new Vector3(0.2f, railHeight, bowStart + halfL), railMat);
         Box("Rail_Stern", rails, new Vector3(0f, railY, -halfL + 0.1f),
@@ -147,16 +172,44 @@ public class GreyboxShipBuilder : ScriptableWizard
 
         // Helm console + the helm marker just behind it (where the driver stands, facing the bow)
         float helmTop = freeboard + helmDeckHeight;
-        Box("HelmConsole", super_, new Vector3(0f, helmTop + 0.6f, helmFront - 1f),
+        GameObject console = Box("HelmConsole", super_, new Vector3(0f, helmTop + 0.6f, helmFront - 1f),
             new Vector3(1.2f, 1.2f, 0.6f), railMat);
-        Marker("helm", ship.transform, new Vector3(0f, helmTop, helmFront - 2f));
+        Transform helmMarker = Marker("helm", ship.transform, new Vector3(0f, helmTop, helmFront - 2f));
+
+        // The console is the helm: interact with it to steer. Rebuilding recreates it, so it's wired here.
+        BoatHelm helm = console.AddComponent<BoatHelm>();
+        SetRef(helm, "boat", boat);
+        SetRef(helm, "seatPoint", helmMarker);
 
         // Player spawns on the main deck, just in front of the ramp
         float spawnZ = helmFront + rampRun + 3f;
+        var spawns = new Transform[4];
         for (int i = 0; i < 4; i++)
         {
             float x = (i - 1.5f) * 2.5f;
-            Marker($"spawn_{i + 1}", ship.transform, new Vector3(x, freeboard + 1f, spawnZ));
+            spawns[i] = Marker($"spawn_{i + 1}", ship.transform, new Vector3(x, freeboard + 1f, spawnZ));
+        }
+
+        // Gangway: from the deck edge down to the dock, sticking out of the starboard side
+        if (gangway)
+        {
+            float rise = freeboard - dockHeight;
+            float gRad = gangwayAngle * Mathf.Deg2Rad;
+            float gLen = rise / Mathf.Sin(gRad);
+            float gRun = rise / Mathf.Tan(gRad);
+            Transform gangwayRoot = Group("Gangway", ship.transform);
+            Transform ramp = Group("Ramp", gangwayRoot);
+            // Long axis along +X (outward); tilted so the outer end is low.
+            Quaternion tilt = Quaternion.Euler(0f, 0f, -gangwayAngle);
+            float midY = (freeboard + dockHeight) * 0.5f;
+            Box("Walkway", ramp, new Vector3(halfB + gRun * 0.5f, midY - 0.15f, gangwayZ),
+                new Vector3(gLen, 0.3f, gangwayWidth), deckMat, tilt);
+            Box("Handrail_Aft", ramp, new Vector3(halfB + gRun * 0.5f, midY + 0.55f, gangwayZ - gangwayWidth * 0.5f),
+                new Vector3(gLen, 0.1f, 0.1f), railMat, tilt);
+            Box("Handrail_Fore", ramp, new Vector3(halfB + gRun * 0.5f, midY + 0.55f, gangwayZ + gangwayWidth * 0.5f),
+                new Vector3(gLen, 0.1f, 0.1f), railMat, tilt);
+            Gangway g = gangwayRoot.gameObject.AddComponent<Gangway>();
+            SetRef(g, "ramp", ramp.gameObject);
         }
 
         // Container slots: marker at the centre of where a container sits, plus a painted outline
@@ -194,8 +247,10 @@ public class GreyboxShipBuilder : ScriptableWizard
 
         Undo.RegisterCreatedObjectUndo(ship, "Build Greybox Ship");
 
+        if (removeOldDeckTrigger) RemoveRootTriggers();
         if (retuneBoat) RetuneBoat();
-        WarnAboutSetup(box);
+        WireSceneReferences(helm, spawns);
+        WarnAboutSetup(box, helm);
 
         EditorSceneManager.MarkSceneDirty(boat.gameObject.scene);
         Selection.activeGameObject = ship;
@@ -240,8 +295,81 @@ public class GreyboxShipBuilder : ScriptableWizard
     /// Warns the user if there are other trigger colliders on the Boat that could interfere with the DeckTrigger created by this script.
     /// </summary>
     /// <param name="ours"> The BoxCollider that was just created for the DeckTrigger. </param>
-    private void WarnAboutSetup(BoxCollider ours)
+    /// <summary>
+    /// Removes trigger colliders on the Boat root itself (the old deck trigger). Undo brings them back.
+    /// </summary>
+    private void RemoveRootTriggers()
     {
+        foreach (Collider c in boat.GetComponents<Collider>())
+        {
+            if (!c.isTrigger) continue;
+            Debug.Log($"Greybox: removed the old deck trigger ({c.GetType().Name}) from the Boat root.", boat);
+            Undo.DestroyObjectImmediate(c);
+        }
+    }
+
+    /// <summary>
+    /// Points the VoyageDirector and RunReset at the new helm and deck spawns, so a rebuild never leaves them broken.
+    /// </summary>
+    private static void WireSceneReferences(BoatHelm helm, Transform[] spawns)
+    {
+        VoyageDirector director = FindObjectOfType<VoyageDirector>(true);
+        if (director != null)
+        {
+            SetRef(director, "helm", helm);
+            SetRefArray(director, "deckSpawns", spawns);
+        }
+        RunReset reset = FindObjectOfType<RunReset>(true);
+        if (reset != null)
+        {
+            SetRef(reset, "helm", helm);
+            SetRef(reset, "deckRespawn", spawns[0]);
+        }
+    }
+
+    /// <summary>
+    /// Sets an object reference field on the target object using SerializedObject.
+    /// </summary>
+    /// <param name="target"> The target object whose field is to be set. </param>
+    /// <param name="field"> The name of the field to set. </param>
+    /// <param name="value"> The object reference value to assign to the field. </param>
+    private static void SetRef(Object target, string field, Object value)
+    {
+        var so = new SerializedObject(target);
+        SerializedProperty p = so.FindProperty(field);
+        if (p == null) { Debug.LogWarning($"Greybox: {target.GetType().Name} has no field '{field}'."); return; }
+        p.objectReferenceValue = value;
+        so.ApplyModifiedProperties();
+    }
+
+    /// <summary>
+    /// Sets an array of object references on the target object using SerializedObject.
+    /// </summary>
+    /// <param name="target"> The target object whose array field is to be set. </param>
+    /// <param name="field"> The name of the array field to set. </param>
+    /// <param name="values"> The array of object references to assign to the field. </param>
+    private static void SetRefArray(Object target, string field, Object[] values)
+    {
+        var so = new SerializedObject(target);
+        SerializedProperty p = so.FindProperty(field);
+        if (p == null || !p.isArray) { Debug.LogWarning($"Greybox: {target.GetType().Name} has no array '{field}'."); return; }
+        p.arraySize = values.Length;
+        for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+        so.ApplyModifiedProperties();
+    }
+
+    /// <summary>
+    /// Warns the user if there are other BoatHelm components or trigger colliders on the Boat that could interfere with the newly created helm and DeckTrigger.
+    /// </summary>
+    /// <param name="ours"> The BoxCollider that was just created for the DeckTrigger. </param>
+    /// <param name="ourHelm"> The BoatHelm component that was just created for the helm console. </param>
+    private void WarnAboutSetup(BoxCollider ours, BoatHelm ourHelm)
+    {
+        // A second helm (e.g. the old placeholder) would also take players and send input.
+        foreach (BoatHelm h in boat.GetComponentsInChildren<BoatHelm>(true))
+            if (h != ourHelm)
+                Debug.LogWarning($"Greybox: there's another BoatHelm on '{h.name}'. Delete the old helm object.", h);
+
         // Boat uses the FIRST trigger it finds (root first, then children), so an old deck trigger would win.
         var others = new List<string>();
         foreach (Collider c in boat.GetComponentsInChildren<Collider>(true))
@@ -253,7 +381,7 @@ public class GreyboxShipBuilder : ScriptableWizard
         if (Mathf.Abs(boat.transform.position.y) > 0.5f)
             Debug.LogWarning($"Greybox: the Boat is at Y={boat.transform.position.y:0.##}. The greybox pivot is the waterline, so set the Boat's Y to 0.", boat);
     }
-    
+
     /// <summary>
     /// Gets or creates a material with the specified name and color.
     /// </summary>

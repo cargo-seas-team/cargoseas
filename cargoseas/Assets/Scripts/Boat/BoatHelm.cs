@@ -83,6 +83,13 @@ public class BoatHelm : NetworkBehaviour, IInteractable
         if (Time.frameCount != enteredFrame && Input.GetKeyDown(exitKey)) ReleaseHelmServerRpc();
     }
 
+    private void LateUpdate()
+    {
+        // Keep the driver at the wheel.
+        if (!IAmDriver || localDriver == null || seatPoint == null) return;
+        localDriver.HoldAt(seatPoint.position);
+    }
+
     /// <summary>
     /// Called on the local machine when the player presses E to let go of the helm.
     /// </summary>

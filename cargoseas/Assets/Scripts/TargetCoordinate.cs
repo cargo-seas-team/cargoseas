@@ -67,7 +67,7 @@ public class TargetCoordinate : MonoBehaviour
         float bearing = Vector3.SignedAngle(bow, toTarget, Vector3.up);
         string direction = Mathf.Abs(bearing) < 5f ? "dead ahead"
             : Mathf.Abs(bearing) > 175f ? "astern"
-            : $"{Mathf.Abs(bearing):0}° {(bearing > 0f ? "starboard" : "port")}";
+            : $"{Mathf.Abs(bearing):0}\u00B0 {(bearing > 0f ? "starboard" : "port")}";
 
         var style = new GUIStyle(GUI.skin.box) { fontSize = 16, alignment = TextAnchor.MiddleCenter };
         GUI.Box(new Rect(Screen.width / 2f - 170, 10, 340, 30), $"Target: {dist:N0} m, {direction}", style);
