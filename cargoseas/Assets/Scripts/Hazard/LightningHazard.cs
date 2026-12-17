@@ -31,6 +31,11 @@ public class LightningHazard : Hazard
     [Tooltip("Seconds for the sky to clear when it ends.")]
     [SerializeField] private float stormFadeOut = 10f;
 
+    [Header("Where it strikes")]
+    [Tooltip("Strikes land on the ship's surfaces inside the deck trigger, found by casting down onto the ship. " +
+         "Surfaces higher than this (boat-local Y), like the bridge roof, are skipped: nobody could reach a fire there.")]
+    [SerializeField] private float maxStrikeHeight = 12f;
+
     [Header("Deck area (boat-local)")]
     [SerializeField] private Vector2 deckHalfExtents = new Vector2(2f, 4.5f); // x = half width, y = half length
     [SerializeField] private float deckHeight = 2f;
@@ -80,10 +85,7 @@ public class LightningHazard : Hazard
         {
             yield return new WaitForSeconds(Random.Range(strikeInterval.x, strikeInterval.y));
 
-            Vector3 local = new Vector3(
-                Random.Range(-deckHalfExtents.x, deckHalfExtents.x),
-                deckHeight,
-                Random.Range(-deckHalfExtents.y, deckHalfExtents.y));
+            if (!TryPickStrikePoint(out Vector3 local)) continue; // nowhere sensible this time (e.g. cargo everywhere)
 
             WarnClientRpc(local);
             yield return new WaitForSeconds(warningTime);
@@ -95,6 +97,29 @@ public class LightningHazard : Hazard
             if (CountFires() < maxFires)
                 SpawnFireClientRpc(nextFireId++, local);
         }
+    }
+
+    /// <summary>
+    /// Host: a random spot on a walkable surface of the ship (boat-local), by casting straight down
+    /// at random points over the deck area. Works for any ship model, no numbers to keep in sync.
+    /// </summary>
+    private bool TryPickStrikePoint(out Vector3 local)
+    {
+        Bounds deck = boat.LocalDeckBounds;
+        Transform t = boat.transform;
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            var above = new Vector3(Random.Range(deck.min.x, deck.max.x), deck.max.y + 1f, Random.Range(deck.min.z, deck.max.z));
+            if (!Physics.Raycast(t.TransformPoint(above), -t.up, out RaycastHit hit, deck.size.y + 5f, ~0, QueryTriggerInteraction.Ignore))
+                continue; // missed the ship (e.g. past the pointed bow)
+            if (!hit.collider.transform.IsChildOf(t)) continue; // hit cargo or a player first
+            if (Vector3.Dot(hit.normal, t.up) < 0.8f) continue; // a wall or railing edge, not a floor
+
+            local = t.InverseTransformPoint(hit.point);
+            if (local.y <= maxStrikeHeight) return true;
+        }
+        local = default;
+        return false;
     }
 
     /// <summary>

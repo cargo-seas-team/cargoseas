@@ -87,6 +87,35 @@ public class Boat : NetworkBehaviour
     public bool IsCarrying(CharacterController cc) => riders.Contains(cc);
 
     /// <summary>
+    /// The deck area (the deck trigger's box) in boat-local space: x = across the ship, z = along it,
+    /// y = from just below the deck to above the superstructure. Hazards use it to fit any ship size.
+    /// </summary>
+    public Bounds LocalDeckBounds
+    {
+        get
+        {
+            if (deckTrigger is BoxCollider b)
+            {
+                // The 8 corners of the box, from the trigger's space into the boat's.
+                var bounds = new Bounds(transform.InverseTransformPoint(b.transform.TransformPoint(b.center)), Vector3.zero);
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 corner = b.center + Vector3.Scale(b.size * 0.5f,
+                        new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    bounds.Encapsulate(transform.InverseTransformPoint(b.transform.TransformPoint(corner)));
+                }
+                return bounds;
+            }
+            if (deckTrigger != null)
+            {
+                Bounds w = deckTrigger.bounds; // world-aligned: close enough for other collider shapes
+                return new Bounds(transform.InverseTransformPoint(w.center), w.size);
+            }
+            return new Bounds(Vector3.up, new Vector3(4f, 2f, 9f)); // the old small boat
+        }
+    }
+
+    /// <summary>
     /// Returns the first boat that is currently carrying the given CharacterController, or null if none are carrying it.
     /// </summary>
     /// <param name="cc"> The CharacterController to check. </param>

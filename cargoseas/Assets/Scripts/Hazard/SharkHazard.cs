@@ -33,6 +33,24 @@ public class SharkHazard : Hazard, IInteractable
     [Header("Fleeing")]
     [SerializeField] private float fleeTime = 4f;
 
+    [Header("Fit to the ship")]
+    [Tooltip("Size the circle and bite position from the ship's deck trigger, so it works for any ship. " +
+         "Off = use Circle Radius and Side Offset as typed.")]
+    [SerializeField] private bool fitToShip = true;
+    [Tooltip("While biting: how far out from the hull's side.")]
+    [SerializeField] private float hullClearance = 2.5f;
+    [Tooltip("While circling: how far beyond the bow/stern.")]
+    [SerializeField] private float circleClearance = 15f;
+
+    [Header("Driving it off from the deck")]
+    [Tooltip("From the railing, look at the shark and press this to throw something at it.")]
+    [SerializeField] private KeyCode throwKey = KeyCode.E;
+    [SerializeField] private float throwRange = 30f;
+    [Tooltip("How far off-centre (degrees) you can aim and still hit. The shark is small and far below.")]
+    [SerializeField] private float aimAssist = 6f;
+    [Tooltip("How close to the ship's side (metres) a player must stand to throw.")]
+    [SerializeField] private float railReach = 3f;
+
     public override string DisplayName => "Shark";
 
     // Synced so clients know when to show the prompt and the warning.
@@ -46,6 +64,9 @@ public class SharkHazard : Hazard, IInteractable
     private float timer; // host only
     private float angle; // host only: degrees around the boat
     private float biteShownUntil; // local: countdown for the warning text
+    private float usedSideOffset, usedCircleRadius, usedHalfBeam; // after fitting to the ship
+    private bool aiming; // local: this machine's player can throw at it right now
+    private float thrownAt = -10f; // local: when we last threw
 
     private void Awake()
     {
@@ -71,6 +92,7 @@ public class SharkHazard : Hazard, IInteractable
         boat = b;
         health = b.GetComponent<BoatHealth>();
         SetVisible(true);
+        FitToShip();
 
         if (!IsServer) return;
         angle = Random.value * 360f;
@@ -86,6 +108,25 @@ public class SharkHazard : Hazard, IInteractable
         if (IsServer && IsSpawned) SetMode(Mode.Hidden);
         mode = Mode.Hidden;
     }
+
+    /// <summary>
+    /// Called on the host to adjust the circle radius and bite position based on the boat's deck bounds.
+    /// </summary>
+    private void FitToShip()
+    {
+        usedSideOffset = sideOffset;
+        usedCircleRadius = circleRadius;
+        if (boat == null) return;
+
+        Bounds deck = boat.LocalDeckBounds;
+        float halfBeam = Mathf.Max(Mathf.Abs(deck.min.x), Mathf.Abs(deck.max.x));
+        usedHalfBeam = halfBeam;
+        if (!fitToShip) return;
+        float halfLength = Mathf.Max(Mathf.Abs(deck.min.z), Mathf.Abs(deck.max.z));
+        usedSideOffset = Mathf.Max(sideOffset, halfBeam + hullClearance);
+        usedCircleRadius = Mathf.Max(circleRadius, halfLength + circleClearance);
+    }
+
 
     private void SetVisible(bool on)
     {
@@ -107,7 +148,7 @@ public class SharkHazard : Hazard, IInteractable
         switch (mode)
         {
             case Mode.Circling:
-                angle += circleSpeed / circleRadius * Mathf.Rad2Deg * dt;
+                angle += circleSpeed / usedCircleRadius * Mathf.Rad2Deg * dt;
                 MoveTowards(CirclePos(), circleSpeed + boatSpeed + 5f, dt);
                 timer -= dt;
                 if (timer <= 0f)
@@ -165,12 +206,12 @@ public class SharkHazard : Hazard, IInteractable
     {
         Vector3 c = boat.transform.position;
         float r = angle * Mathf.Deg2Rad;
-        return new Vector3(c.x + Mathf.Cos(r) * circleRadius, swimHeight, c.z + Mathf.Sin(r) * circleRadius);
+        return new Vector3(c.x + Mathf.Cos(r) * usedCircleRadius, swimHeight, c.z + Mathf.Sin(r) * usedCircleRadius);
     }
 
     private Vector3 BitePos()
     {
-        Vector3 p = boat.transform.TransformPoint(new Vector3(netSide.Value * sideOffset, 0f, 0f));
+        Vector3 p = boat.transform.TransformPoint(new Vector3(netSide.Value * usedSideOffset, 0f, 0f));
         p.y = biteHeight;
         return p;
     }
@@ -186,6 +227,58 @@ public class SharkHazard : Hazard, IInteractable
     {
         dir.y = 0f;
         if (dir.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(dir);
+    }
+
+    private void LateUpdate()
+    {
+        aiming = Hittable && CanThrowAtShark();
+        if (aiming && Input.GetKeyDown(throwKey) && Time.time - thrownAt > 0.5f)
+        {
+            thrownAt = Time.time;
+            ShowThrow();
+            HitServerRpc();
+        }
+    }
+
+    /// <summary>
+    /// Determines whether the local player can throw at the shark.
+    /// </summary>
+    /// <returns>True if the player can throw at the shark, false otherwise.</returns>
+    private bool CanThrowAtShark()
+    {
+        PlayerController me = PlayerController.Local;
+        if (me == null || visual == null || !visual.activeInHierarchy) return false;
+        Camera cam = me.GetComponentInChildren<Camera>();
+        if (cam == null) return false;
+
+        Vector3 eye = cam.transform.position;
+        Vector3 target = visual.transform.position;
+        Vector3 to = target - eye;
+        if(to.magnitude > throwRange) return false;
+        if(Vector3.Angle(cam.transform.forward, to) > aimAssist) return false;
+
+        // Must be at the railing on the side it's attacking (not throwing through the hull).
+        if (boat == null) return true; // no ship (e.g. overboard test scene): looking at it is enough
+        Vector3 local = boat.transform.InverseTransformPoint(me.transform.position);
+        bool sameSide = Mathf.Sign(local.x) == Mathf.Sign(netSide.Value);
+        return sameSide && Mathf.Abs(local.x) >= usedHalfBeam - railReach;
+    }
+
+    /// <summary>
+    /// Called on the local player to show a visual of the rock being thrown at the shark.
+    /// </summary>
+    private void ShowThrow()
+    {
+        PlayerController me = PlayerController.Local;
+        Camera cam = me != null ? me.GetComponentInChildren<Camera>() : null;
+        if (cam == null || visual == null) return;
+        GameObject rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        Destroy(rock.GetComponent<Collider>());
+        rock.transform.localScale = Vector3.one * 0.3f;
+        rock.transform.position = cam.transform.position + cam.transform.forward * 0.6f;
+        var rb = rock.AddComponent<Rigidbody>();
+        rb.velocity = (visual.transform.position - rock.transform.position) * 2.2f + Vector3.up * 2f;
+        Destroy(rock, 1.5f);
     }
 
     // --------------------------------------------------------------
@@ -214,6 +307,13 @@ public class SharkHazard : Hazard, IInteractable
 
     private void OnGUI()
     {
+        if (aiming)
+        {
+            var aimStyle = new GUIStyle(GUI.skin.label) { fontSize = 18, alignment = TextAnchor.MiddleCenter };
+            GUI.Label(new Rect(Screen.width / 2f - 200, Screen.height / 2f + 20, 400, 30),
+                $"[{throwKey}] Throw something at the shark!", aimStyle);
+        }
+
         if (netMode.Value != Mode.Biting) return;
         float left = Mathf.Max(0f, biteShownUntil - Time.time);
         var style = new GUIStyle(GUI.skin.box) { fontSize = 20, alignment = TextAnchor.MiddleCenter };

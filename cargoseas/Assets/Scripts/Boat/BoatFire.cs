@@ -14,6 +14,8 @@ public class BoatFire : MonoBehaviour, IInteractable
     private LightningHazard owner;
     private int id;
     private bool requested;
+    private const float BaseSize = 1.2f;
+
 
     /// <summary>
     /// Spawns a fire on the given boat at the given local position. 
@@ -32,9 +34,16 @@ public class BoatFire : MonoBehaviour, IInteractable
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = $"Fire {id}";
         go.transform.SetParent(boat.transform, false);
-        go.transform.localPosition = localDeckPos + Vector3.up * 0.3f;
-        go.transform.localScale = Vector3.one * 0.6f;
+        go.transform.localPosition = localDeckPos + Vector3.up * BaseSize * 0.5f;
+        go.transform.localScale = Vector3.one * BaseSize;
         go.GetComponent<Renderer>().material.color = new Color(1f, 0.45f, 0f);
+
+        // A glow, so fires are easy to spot across a big deck in a dark storm.
+        Light glow = go.AddComponent<Light>();
+        glow.type = LightType.Point;
+        glow.color = new Color(1f, 0.5f, 0.1f);
+        glow.range = 8f;
+        glow.intensity = 2.5f;
 
         BoatFire fire = go.AddComponent<BoatFire>();
         fire.health = health;
@@ -60,7 +69,7 @@ public class BoatFire : MonoBehaviour, IInteractable
             health.Damage(damagePerSecond * Time.deltaTime);
 
         // Cheap flicker so it reads as fire rather than a crate.
-        float s = 0.6f + Mathf.Sin(Time.time * 12f + GetInstanceID()) * 0.06f;
-        transform.localScale = new Vector3(0.6f, s, 0.6f);
+        float s = BaseSize + Mathf.Sin(Time.time * 12f + GetInstanceID()) * BaseSize * 0.1f;
+        transform.localScale = new Vector3(BaseSize, s, BaseSize);
     }
 }

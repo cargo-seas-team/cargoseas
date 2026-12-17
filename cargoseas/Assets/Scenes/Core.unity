@@ -1621,6 +1621,13 @@ MonoBehaviour:
   sideOffset: 3.4
   biteHeight: 1.2
   fleeTime: 4
+  fitToShip: 1
+  hullClearance: 2.5
+  circleClearance: 15
+  throwKey: 101
+  throwRange: 30
+  aimAssist: 6
+  railReach: 3
 --- !u!4 &656318400
 Transform:
   m_ObjectHideFlags: 0
@@ -7984,9 +7991,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   boat: {fileID: 221124843}
   hazards:
-  - {fileID: 1268933050}
   - {fileID: 1748354359}
-  - {fileID: 656318399}
+  - {fileID: 1748354359}
+  - {fileID: 1748354359}
   possibleEvents:
   - {fileID: 11400000, guid: 60cd78c74ee79ad4584d5d124c082edf, type: 2}
   - {fileID: 11400000, guid: 9ec95e68f2c301045a7e1578341339f0, type: 2}
@@ -9501,6 +9508,7 @@ MonoBehaviour:
   fireDamagePerSecond: 2
   stormFadeIn: 6
   stormFadeOut: 10
+  maxStrikeHeight: 12
   deckHalfExtents: {x: 2, y: 4.5}
   deckHeight: 2
 --- !u!114 &1748354360
