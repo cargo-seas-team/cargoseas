@@ -28,6 +28,10 @@ public class BoatHelm : NetworkBehaviour, IInteractable
     private float sentThrottle, sentSteer;
 
     public bool IsOccupied => driverId.Value != NoDriver;
+
+    // In port with a cargo contract and nothing loaded yet: the ship can't leave.
+    private static bool NeedsCargo => CargoManager.I != null && CargoManager.I.BlocksDeparture();
+
     private bool IAmDriver => IsOccupied && driverId.Value == NetworkManager.LocalClientId;
 
     private void Awake()
@@ -54,6 +58,7 @@ public class BoatHelm : NetworkBehaviour, IInteractable
         {
             if (IsOccupied) return null;
             if (RunManager.I != null && !RunManager.I.HasContract) return "Accept a contract first";
+            if (NeedsCargo) return "Load the cargo first (use the dock crane)";
             return "Take the helm";
         }
     }
@@ -62,6 +67,7 @@ public class BoatHelm : NetworkBehaviour, IInteractable
     {
         if (!IsSpawned || IsOccupied || Time.frameCount == releasedFrame) return;
         if (RunManager.I != null && !RunManager.I.HasContract) return;
+        if (NeedsCargo) return;
         TakeHelmServerRpc();
     }
 

@@ -150,7 +150,11 @@ public class VoyageDirector : NetworkBehaviour
             Debug.LogWarning($"Contract '{c.name}' leaves from '{c.OriginDockId}', but the ship is at '{CurrentDockId}'.");
             return;
         }
-
+        if (CargoManager.I != null && CargoManager.I.BlocksDeparture())
+        {
+            Debug.Log("Can't set sail: no cargo is loaded.");
+            return;
+        }
         StartCoroutine(Depart(c));
     }
 
@@ -175,6 +179,7 @@ public class VoyageDirector : NetworkBehaviour
         voyageOrigin = c.OriginDockId;
 
         yield return FadeOut("Casting off...");
+        if (CargoManager.I != null) CargoManager.I.ServerLeavePort(); // unloaded cargo stays on the dock
         yield return SwapScenes(SceneFor(c.OriginDockId), oceanScene);
         MoveShipTo(oceanBerthId);
         currentDock.Value = default;

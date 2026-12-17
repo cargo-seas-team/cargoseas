@@ -136,6 +136,7 @@ GameObject:
   - component: {fileID: 15927000}
   - component: {fileID: 15927001}
   - component: {fileID: 15927003}
+  - component: {fileID: 15927004}
   m_Layer: 0
   m_Name: RunManager
   m_TagString: Untagged
@@ -254,6 +255,24 @@ MonoBehaviour:
   fadeOutTime: 1
   fadeInTime: 1
   sceneTimeout: 30
+--- !u!114 &15927004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 15926997}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55b8435d1bf28fb458cb9baba4595a8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  containerPrefab: {fileID: 4415644990289577810, guid: 4bc6c6d72d183884b8096c30422371d4, type: 3}
+  boatHealth: {fileID: 0}
+  conditionPerHullDamage: 0.004
+  unlashEveryDamage: 15
+  unlashChance: 0.4
+  secondsToLash: 20
 --- !u!1 &118980837
 GameObject:
   m_ObjectHideFlags: 0
@@ -576,6 +595,7 @@ GameObject:
   - component: {fileID: 221124845}
   - component: {fileID: 221124842}
   - component: {fileID: 221124848}
+  - component: {fileID: 221124849}
   m_Layer: 0
   m_Name: Boat
   m_TagString: Untagged
@@ -741,6 +761,18 @@ MonoBehaviour:
   boatDriftScale: 0.1
   boatTornadoScale: 1
   windMassScale: 0.08
+--- !u!114 &221124849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 221124840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8bce695e771d5ef49b864c0c404f158a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &289136353
 GameObject:
   m_ObjectHideFlags: 0

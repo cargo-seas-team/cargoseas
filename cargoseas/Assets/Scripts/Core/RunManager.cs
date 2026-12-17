@@ -65,6 +65,8 @@ public class RunManager : NetworkBehaviour
     public ContractDefinition ActiveContract => Lookup(run.Value.activeContractId);
     public bool HasContract => ActiveContract != null;
     public ContractDefinition LastCompletedContract => Lookup(run.Value.lastCompletedId);
+    /// <summary> What the last delivery actually paid, after cargo losses and damage. Set just before OnContractCompleted fires. </summary>
+    public int LastPayout { get; private set; }
 
     public event Action<RunState> OnStateChanged;
     /// <summary>Fired when a voyage fails, before the state goes back to AtIsland. Carries the reason.</summary>
@@ -73,6 +75,8 @@ public class RunManager : NetworkBehaviour
     public event Action<ContractDefinition> OnContractCompleted;
     /// <summary>Fired on every machine when the boat reaches the active contract's target coordinate while sailing.</summary>
     public event Action OnCoordinateReached;
+    /// <summary> Fired on every machine when a contract is accepted. The CargoManager spawns its cargo on the host. </summary>
+    public event Action<ContractDefinition> OnContractAccepted;
 
     private void Awake()
     {
@@ -119,7 +123,10 @@ public class RunManager : NetworkBehaviour
             OnStateChanged?.Invoke(current.state);
         }
 
-        if(!previous.coordinateReached && current.coordinateReached && current.state == RunState.Sailing)
+        if (previous.activeContractId < 0 && current.activeContractId >= 0)
+            OnContractAccepted?.Invoke(Lookup(current.activeContractId));
+
+        if (!previous.coordinateReached && current.coordinateReached && current.state == RunState.Sailing)
         {
             OnCoordinateReached?.Invoke();
         }
@@ -261,20 +268,23 @@ public class RunManager : NetworkBehaviour
         if (s.state != RunState.Sailing || s.activeContractId != contractId || !s.coordinateReached) return;
 
         ContractDefinition done = Lookup(contractId);
-        s.money += done.Payout;
+        int pay = CargoManager.I != null ? CargoManager.I.ServerSettle(done) : done.Payout;
+        s.money += pay;
         s.lastCompletedId = contractId;
         s.activeContractId = -1;
         s.coordinateReached = false;
         s.state = RunState.Arrived;
         run.Value = s;
 
-        Debug.Log($"Delivered: {done.Name}. +${done.Payout} (total ${s.money})");
-        ContractCompletedClientRpc(contractId);
+        Debug.Log($"Delivered: {done.Name}. +${pay} of ${done.Payout} (total ${s.money})");
+        ContractCompletedClientRpc(contractId, pay);
+
     }
 
     [ClientRpc]
-    private void ContractCompletedClientRpc(int contractId)
+    private void ContractCompletedClientRpc(int contractId, int paid)
     {
+        LastPayout = paid; // sent with the RPC: the synced snapshot can arrive after it
         ContractDefinition c = Lookup(contractId);
         if (c != null) OnContractCompleted?.Invoke(c);
     }

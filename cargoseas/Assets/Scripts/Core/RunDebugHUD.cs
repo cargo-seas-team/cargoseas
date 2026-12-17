@@ -25,7 +25,9 @@ public class RunDebugHUD : MonoBehaviour
     /// <param name="c"> The contract that was completed.</param>
     private void HandleCompleted(ContractDefinition c)
     {
-        banner = $"Delivered! +${c.Payout}";
+        int paid = RunManager.I != null ? RunManager.I.LastPayout : c.Payout;
+        banner = paid < c.Payout ? $"Delivered! +${paid} of ${c.Payout}" : $"Delivered! +${paid}";
+
         bannerUntil = Time.time + 3f;
     }
 

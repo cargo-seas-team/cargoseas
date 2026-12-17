@@ -1,3 +1,4 @@
+using System;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -16,6 +17,8 @@ public class BoatHealth : NetworkBehaviour
 
     public float Current => current.Value;
     public float Max => maxHealth;
+    /// <summary> Host only: fired with the amount every time the hull takes damage while sailing. </summary>
+    public event Action<float> OnDamaged;
 
     public override void OnNetworkSpawn()
     {
@@ -51,6 +54,7 @@ public class BoatHealth : NetworkBehaviour
         if (RunManager.I == null || RunManager.I.State != RunState.Sailing) return;
 
         current.Value = Mathf.Max(0f, current.Value - amount);
+        OnDamaged?.Invoke(amount);
         if (current.Value <= 0f) RunManager.I.FailRun("Your boat sank");
     }
 
